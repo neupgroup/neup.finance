@@ -25,7 +25,9 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color }) => <TabGlyph symbol="⌂" color={color} /> }} />
       <Tabs.Screen name="accounts" options={{ title: 'Accounts', tabBarIcon: ({ color }) => <TabGlyph symbol="▤" color={color} /> }} />
+      <Tabs.Screen name="finaccounts" options={{ href: null }} />
       <Tabs.Screen name="parties" options={{ title: 'Parties', tabBarIcon: ({ color }) => <TabGlyph symbol="♙" color={color} /> }} />
+      <Tabs.Screen name="documents" options={{ title: 'Documents', tabBarIcon: ({ color }) => <TabGlyph symbol="▧" color={color} /> }} />
       <Tabs.Screen name="projects" options={{ title: 'Projects', tabBarIcon: ({ color }) => <TabGlyph symbol="▦" color={color} /> }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color }) => <TabGlyph symbol="◉" color={color} /> }} />
     </Tabs>

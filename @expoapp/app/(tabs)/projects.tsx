@@ -1,55 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FinanceEmptyState, FinancePage } from '@/components/finance/FinanceUI';
 import { useAppTheme } from '@/components/theme/ThemeProvider';
-import { useAuthSession } from '@neup/auth/AuthSessionProvider';
-import { runApi } from '@neup/core/infrastructure/api';
-
-type Project = { id: string; name: string; status: string; roles: string[] };
-
-// Load projects the signed-in account can access from the finance API.
-async function getProjects(token: string): Promise<Project[]> {
-  const response = await runApi<Project[] | { error?: string }>({
-    baseUrl: (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://neupgroup.com/estate').replace(/\/$/, ''),
-    path: '/bridge/api.v1/projects',
-    headers: { 'x-auth-account': token, Accept: 'application/json' },
-  });
-  if (!response.ok) {
-    const body = response.body as { error?: string };
-    throw new Error(body?.error || `Unable to load projects (${response.status}).`);
-  }
-  if (!Array.isArray(response.body)) throw new Error('The projects response was invalid.');
-  return response.body;
-}
+import { useProjects } from '@/components/finance/ProjectData';
 
 // Show accessible projects and allow a user to retry a failed request.
 export default function ProjectsScreen() {
   const { colors } = useAppTheme();
-  const { token, authenticated } = useAuthSession();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  const loadProjects = useCallback(async () => {
-    if (!authenticated || !token) {
-      setProjects([]);
-      setError('Sign in to view your projects.');
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      setProjects(await getProjects(token));
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to load projects.');
-    } finally {
-      setLoading(false);
-    }
-  }, [authenticated, token]);
-
-  useEffect(() => { void loadProjects(); }, [loadProjects, reloadKey]);
+  const { projects, selectedProjectId, loadingProjects: loading, projectError: error, selectProject, reloadProjects } = useProjects();
 
   return (
     <FinancePage title="Projects" subtitle="Keep budgets and project costs on track.">
@@ -62,8 +19,8 @@ export default function ProjectsScreen() {
         <View style={[styles.messageCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.messageTitle, { color: colors.text }]}>Projects could not be loaded</Text>
           <Text style={[styles.messageText, { color: colors.muted }]}>{error}</Text>
-          {authenticated ? (
-            <Pressable accessibilityRole="button" onPress={() => setReloadKey((value) => value + 1)} style={[styles.retry, { backgroundColor: colors.accent }]}>
+          {error !== 'Sign in to view your projects.' ? (
+            <Pressable accessibilityRole="button" onPress={() => void reloadProjects()} style={[styles.retry, { backgroundColor: colors.accent }]}>
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           ) : null}
@@ -73,7 +30,7 @@ export default function ProjectsScreen() {
       ) : (
         <View style={styles.projectList}>
           {projects.map((project) => (
-            <View key={project.id} style={[styles.projectCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Pressable key={project.id} accessibilityRole="button" accessibilityState={{ selected: project.id === selectedProjectId }} onPress={() => void selectProject(project)} style={[styles.projectCard, { backgroundColor: colors.surface, borderColor: project.id === selectedProjectId ? colors.accent : colors.border }]}>
               <View style={[styles.projectMark, { backgroundColor: colors.subtle }]}>
                 <Text style={[styles.projectMarkText, { color: colors.accent }]}>{project.name.trim().charAt(0).toUpperCase() || 'P'}</Text>
               </View>
@@ -82,9 +39,9 @@ export default function ProjectsScreen() {
                 <Text style={[styles.projectMeta, { color: colors.muted }]}>{project.roles.join(' · ') || 'Project member'}</Text>
               </View>
               <View style={[styles.status, { backgroundColor: colors.subtle }]}>
-                <Text style={[styles.statusText, { color: colors.accent }]}>{project.status}</Text>
+                <Text style={[styles.statusText, { color: colors.accent }]}>{project.id === selectedProjectId ? 'Selected' : project.status}</Text>
               </View>
-            </View>
+            </Pressable>
           ))}
         </View>
       )}

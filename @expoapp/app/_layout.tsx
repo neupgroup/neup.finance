@@ -6,6 +6,7 @@ import { AuthSessionProvider } from '@neup/auth/AuthSessionProvider';
 import { AuthDatabaseSync } from '@neup/auth/AuthDatabaseSync';
 import { initializeEstateDatabase } from '@neup/core/database/estate';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { ProjectProvider } from '@/components/finance/ProjectData';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -32,12 +33,14 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthSessionProvider successRoute="/(tabs)/home">
-        <AuthDatabaseSync />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="auth" />
-          <Stack.Screen name="(tabs)" />
-        </Stack>
+        <ProjectProvider>
+          <AuthDatabaseSync />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="auth" />
+            <Stack.Screen name="(tabs)" />
+          </Stack>
+        </ProjectProvider>
       </AuthSessionProvider>
     </ThemeProvider>
   );
