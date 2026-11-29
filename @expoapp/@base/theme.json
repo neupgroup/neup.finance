@@ -1,0 +1,46 @@
+{
+  "fontFamily": {
+    "regular": "Outfit_400Regular",
+    "medium": "Outfit_500Medium",
+    "semiBold": "Outfit_600SemiBold",
+    "bold": "Outfit_700Bold"
+  },
+  "spacing": {
+    "space4": 4,
+    "space8": 8,
+    "space12": 12,
+    "space16": 16,
+    "space20": 20,
+    "space24": 24,
+    "space32": 32,
+    "betweenSections": 28
+  },
+  "cornerRadius": {
+    "small": 8,
+    "medium": 14,
+    "large": 22,
+    "pill": 999
+  },
+  "colors": {
+    "light": {
+      "background": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "navigation": "#F1F3F5",
+      "text": "#173D35",
+      "muted": "#71817B",
+      "border": "#E3EBE6",
+      "subtle": "#EAF2E3",
+      "accent": "#4C7953"
+    },
+    "dark": {
+      "background": "#101815",
+      "surface": "#19231E",
+      "navigation": "#19211D",
+      "text": "#EDF5EE",
+      "muted": "#A6B5AD",
+      "border": "#34443B",
+      "subtle": "#29392F",
+      "accent": "#B3D49F"
+    }
+  }
+}

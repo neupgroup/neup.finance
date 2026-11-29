@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Neup Finance",
+    "slug": "neup-finance",
+    "version": "1.0.0",
+    "scheme": "neupfinance",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.neup.finance"
+    },
+    "ios": {
+      "bundleIdentifier": "com.neup.finance",
+      "supportsTablet": true
+    }
+  }
+}
