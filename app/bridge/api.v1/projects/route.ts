@@ -5,7 +5,9 @@ import { ensureAccountRecord } from '@/server/account';
 import { getProjectsForAccount } from '@/services/projects';
 
 export async function GET(req: NextRequest) {
-  const account = await ensureAccountRecord(req.cookies.get('auth')?.value);
+  const account = await ensureAccountRecord(
+    req.cookies.get('auth')?.value ?? req.headers.get('x-auth-account'),
+  );
   if (!account) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const selectedProjectId = req.nextUrl.searchParams.get('project');

@@ -2,6 +2,9 @@ import { Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { AuthSessionProvider } from '@neup/auth/AuthSessionProvider';
+import { AuthDatabaseSync } from '@neup/auth/AuthDatabaseSync';
+import { initializeEstateDatabase } from '@neup/core/database/estate';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync();
@@ -13,9 +16,14 @@ export default function RootLayout() {
     Outfit_500Medium,
     Outfit_600SemiBold,
     Outfit_700Bold,
+    'outfit.regular.ttf': Outfit_400Regular,
+    'outfit.medium.ttf': Outfit_500Medium,
+    'outfit.semibold.ttf': Outfit_600SemiBold,
+    'outfit.bold.ttf': Outfit_700Bold,
   });
 
   useEffect(() => {
+    initializeEstateDatabase();
     if (fontsLoaded) void SplashScreen.hideAsync();
   }, [fontsLoaded]);
 
@@ -23,7 +31,14 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }} />
+      <AuthSessionProvider successRoute="/(tabs)/home">
+        <AuthDatabaseSync />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="auth" />
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+      </AuthSessionProvider>
     </ThemeProvider>
   );
 }

@@ -1,0 +1,20 @@
+{
+  "default": {
+    "location": "outfit.regular.ttf",
+    "color": "#173D35",
+    "size": 16,
+    "lineHeight": 24
+  },
+  "regular": {
+    "location": "outfit.regular.ttf",
+    "color": "#173D35",
+    "size": 16,
+    "lineHeight": 24
+  },
+  "propertyTourButton": {
+    "location": "outfit.medium.ttf",
+    "color": "#173D35",
+    "size": 14,
+    "lineHeight": 20
+  }
+}
