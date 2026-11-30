@@ -38,6 +38,8 @@ export type Transaction = {
   description?: string;
   transaction_type: TransactionType | string;
   transaction_type_id?: string;
+  reference_number?: string;
+  referenceNumber?: string;
   final_amount?: number;
   category: TransactionCategory;
   status: TransactionStatus | string;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiPath } from '@/core/helpers/app-path';
+import type { Projection, Transaction } from '@/core/lib/ledger';
 
 type QueryResult<T> = { data: T | undefined; isLoading: boolean; error: Error | null };
 
@@ -89,6 +90,17 @@ export type FinAccountTransaction = {
   activityOn: string;
 };
 
+export type PartyListItem = {
+  id: string;
+  account_id: string;
+  name: string;
+  type: string;
+  taxinfo: unknown;
+  contacts: Array<{ id: string; party_id: string; type: string; value: string; added_on: string; details: unknown }>;
+  paymentMethods: Array<{ id: string; party_id: string; type: string; value: string; added_on: string; details: unknown }>;
+  totals: { received: Array<{ currency: string; amount: number }>; sent: Array<{ currency: string; amount: number }> };
+};
+
 export type ProjectOption = { id: string; name: string; roles: string[]; selected: boolean; details?: unknown; account?: { displayName?: string | null; neupid?: string | null } | null };
 
 export function useSelectedProject(projectId?: string) {
@@ -101,7 +113,7 @@ export function useTransactionsList(limit?: number, assetGroupId?: string) {
   const params = new URLSearchParams();
   if (limit) params.set("limit", String(limit));
   if (assetGroupId) params.set("assetGroupId", assetGroupId);
-  return useQuery<any[]>(`/bridge/api.v1/transactions?${params}`);
+  return useQuery<Transaction[]>(`/bridge/api.v1/transactions?${params}`);
 }
 
 export function useProjectBooks(projectId?: string) {
@@ -126,13 +138,13 @@ export function useAccountProfile(enabled = true) {
 
 export function useParties(projectId?: string) {
   const endpoint = `/bridge/api.v1/parties${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  return useQuery<any[]>(endpoint);
+  return useQuery<PartyListItem[]>(endpoint);
 }
 
 export function useProjections(status?: string) {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
-  return useQuery<any[]>(`/bridge/api.v1/projections?${params}`);
+  return useQuery<Projection[]>(`/bridge/api.v1/projections?${params}`);
 }
 
 export function useTransactionById(id?: string) {
@@ -246,6 +258,11 @@ export type DocumentQuotationRecord = {
   date: string;
   expires: string;
   details: Record<string, unknown> | null;
+  document?: {
+    events: Array<{ id: string; type: string; data: Record<string, unknown>; createdAt: string }>;
+    sourceRelationships: Array<{ id: string; type: string; sourceDocument: { id: string; type: string } }>;
+    targetRelationships: Array<{ id: string; type: string; targetDocument: { id: string; type: string; events?: Array<{ type: string; data: Record<string, unknown> }> } }>;
+  };
   customer: { id: string; name: string; type: string };
   items: Array<{
     id: string;

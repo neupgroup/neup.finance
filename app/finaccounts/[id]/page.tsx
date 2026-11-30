@@ -41,7 +41,7 @@ function formatCurrency(value: number, currency: string | null) {
 }
 
 // Identify the special ledger transaction used to set an account's opening balance.
-function isOpeningBalanceTransaction(transaction: Transaction | FinAccountTransaction) {
+function isOpeningBalanceTransaction(transaction: SearchableAccountTransaction) {
   return Boolean(
     transaction.details &&
     typeof transaction.details === 'object' &&
@@ -53,7 +53,7 @@ function isOpeningBalanceTransaction(transaction: Transaction | FinAccountTransa
 type SearchableAccountTransaction = {
   id: string;
   title: string;
-  description: string | null;
+  description?: string | null;
   currency: string;
   amount: number;
   direction: 'in' | 'out';

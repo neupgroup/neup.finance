@@ -78,7 +78,7 @@ export default function AmendFinAccountTransactionPage() {
       ...(!direction ? { direction: 'Select a transaction direction.' } : {}),
     };
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length || !transaction) return;
+    if (Object.keys(nextErrors).length || !transaction || (direction !== 'in' && direction !== 'out')) return;
 
     setIsSubmitting(true);
     try {
