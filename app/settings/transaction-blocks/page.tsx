@@ -863,8 +863,8 @@ export default function TransactionBlocksSettingsPage() {
                 {ruleExamples.map((example) => (
                   <Button
                     key={example.value}
-                    type="button"
-                    variant="outlined"
+                    htmlType="button"
+                    type="outlined" variant="primary"
                     size="sm"
                     className="h-7 rounded-full px-3 text-xs"
                     onClick={() =>
@@ -903,8 +903,8 @@ export default function TransactionBlocksSettingsPage() {
                 {subblockTemplates.map((template) => (
                   <Button
                     key={template.templateLabel}
-                    type="button"
-                    variant="outlined"
+                    htmlType="button"
+                    type="outlined" variant="primary"
                     size="sm"
                     className="h-7 rounded-full px-3 text-xs"
                     onClick={() => addTemplateSubblock(template)}
@@ -1004,7 +1004,7 @@ export default function TransactionBlocksSettingsPage() {
                   />
                 </div>
                 <div className="flex items-end md:col-span-5">
-                  <Button type="button" onClick={() => addSubblockToForm(subblockForm)}>
+                  <Button htmlType="button" onClick={() => addSubblockToForm(subblockForm)}>
                     Add subblock
                   </Button>
                 </div>
@@ -1044,8 +1044,8 @@ export default function TransactionBlocksSettingsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
-                            type="button"
-                            variant="text"
+                            htmlType="button"
+                            type="ghost" variant="tertiary"
                             size="sm"
                             onClick={() => removeSubblockFromForm(subblock.id)}
                           >
@@ -1139,7 +1139,7 @@ export default function TransactionBlocksSettingsPage() {
                         {formatCreatedAt(block.createdAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="text" size="sm" onClick={() => handleDelete(block.id)}>
+                        <Button type="ghost" variant="tertiary" size="sm" onClick={() => handleDelete(block.id)}>
                           Delete
                         </Button>
                       </TableCell>

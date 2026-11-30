@@ -23,5 +23,5 @@ export default function DocumentViewPage() {
     return <SalesDocumentView id={params.id} type={type} />;
   }
 
-  return <main className="mx-auto max-w-4xl space-y-5"><LinkButton href="/documents" variant="text" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to documents</LinkButton><header><h1 className="text-3xl font-bold">{label}</h1><p className="text-muted-foreground">Transaction document {params.id}</p></header><div className="flex justify-start border-t pt-4"><Link href={printHref} target="_blank"><Button variant="outlined"><Printer className="mr-2 h-4 w-4" />View {label}</Button></Link></div></main>;
+  return <main className="mx-auto max-w-4xl space-y-5"><LinkButton href="/documents" type="ghost" variant="tertiary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to documents</LinkButton><header><h1 className="text-3xl font-bold">{label}</h1><p className="text-muted-foreground">Transaction document {params.id}</p></header><div className="flex justify-start border-t pt-4"><Link href={printHref} target="_blank"><Button type="outlined" variant="primary"><Printer className="mr-2 h-4 w-4" />View {label}</Button></Link></div></main>;
 }

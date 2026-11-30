@@ -21,7 +21,7 @@ export default function FinAccountTransactionDetailPage() {
   if (isLoading) return <div className="p-8 text-center">Loading transaction…</div>;
   if (!transaction) return <main className="p-8 text-center"><h1 className="text-xl font-semibold">Transaction not found</h1><LinkButton href={accountHref} className="mt-4">Back to account</LinkButton></main>;
   return <main className="mx-auto max-w-4xl space-y-6">
-    <LinkButton href={accountHref} variant="text" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to account</LinkButton>
+    <LinkButton href={accountHref} type="ghost" variant="tertiary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to account</LinkButton>
     <header><p className="text-sm text-muted-foreground">{new Date(transaction.activityOn).toLocaleDateString()}</p><h1 className="text-3xl font-bold">{transaction.title}</h1></header>
     <section className="grid gap-5 rounded-lg border p-5 sm:grid-cols-2">
       <div><p className="text-sm text-muted-foreground">Amount</p><p className="text-2xl font-semibold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: transaction.currency }).format(transaction.amount)}</p></div>
@@ -31,7 +31,7 @@ export default function FinAccountTransactionDetailPage() {
       {transaction.description ? <div className="sm:col-span-2"><p className="text-sm text-muted-foreground">Description</p><p className="whitespace-pre-wrap">{transaction.description}</p></div> : null}
     </section>
     <div className="flex flex-wrap justify-start gap-2 border-t pt-4">
-      <Link href={amendHref}><Button variant="outlined"><Pencil className="mr-2 h-4 w-4" />Amend transaction</Button></Link>
+      <Link href={amendHref}><Button type="outlined" variant="primary"><Pencil className="mr-2 h-4 w-4" />Amend transaction</Button></Link>
       <Link href={makePrintHref('bank-transaction')} target="_blank"><Button><Printer className="mr-2 h-4 w-4" />Print document</Button></Link>
     </div>
   </main>;

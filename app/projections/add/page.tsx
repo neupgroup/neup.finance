@@ -199,11 +199,11 @@ export default function AddProjectionPage() {
                 )}
 
                 <div className="flex justify-start gap-2 mt-4">
-                    <Button type="submit" disabled={isSubmitting}>
+                    <Button htmlType="submit" disabled={isSubmitting}>
                         {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
                         Save Projection
                     </Button>
-                    <LinkButton href={projectionsHref} variant="outlined">Cancel</LinkButton>
+                    <LinkButton href={projectionsHref} type="outlined" variant="primary">Cancel</LinkButton>
                 </div>
             </form>
         </div>

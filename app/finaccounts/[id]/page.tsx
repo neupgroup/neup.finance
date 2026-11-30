@@ -211,7 +211,7 @@ export default function FinAccountPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <LinkButton href={accountsHref} variant="text" className="mb-3 pl-0 flex items-center gap-1 text-sm text-muted-foreground hover:text-primary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to accounts</LinkButton>
+            <LinkButton href={accountsHref} type="ghost" variant="tertiary" className="mb-3 pl-0 flex items-center gap-1 text-sm text-muted-foreground hover:text-primary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to accounts</LinkButton>
             <h1 className="text-3xl font-bold tracking-tight">
               {finAccount?.name || 'Account'}
             </h1>
@@ -234,7 +234,7 @@ export default function FinAccountPage() {
               </Card>
             )}
             <div className="flex flex-wrap justify-end gap-2">
-              <LinkButton href={reconcileHref} variant="outlined" aria-disabled={!finAccount || isLoading} tabIndex={!finAccount || isLoading ? -1 : undefined} className={!finAccount || isLoading ? 'pointer-events-none opacity-50' : undefined} preIcon={<GitCompareArrows className="mr-2 h-4 w-4" />}>
+              <LinkButton href={reconcileHref} type="outlined" variant="primary" aria-disabled={!finAccount || isLoading} tabIndex={!finAccount || isLoading ? -1 : undefined} className={!finAccount || isLoading ? 'pointer-events-none opacity-50' : undefined} preIcon={<GitCompareArrows className="mr-2 h-4 w-4" />}>
                 Reconcile
               </LinkButton>
             </div>

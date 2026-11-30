@@ -109,7 +109,7 @@ export default function SwitchPage() {
               return (
                 <Button
                   key={project.id}
-                  type="button"
+                  htmlType="button"
                   type="ghost"
                   variant="tertiary"
                   alignment="left"

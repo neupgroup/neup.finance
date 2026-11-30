@@ -145,7 +145,7 @@ export function FinAccountTransactionDocument({ accountId, transactionId, projec
       `}</style>
 
       <div className="transaction-document-navigation mx-auto mb-5 flex w-full max-w-[210mm] items-center justify-between gap-3">
-        <LinkButton href={mode === 'detail' ? accountHref : detailHref} variant="text" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>
+        <LinkButton href={mode === 'detail' ? accountHref : detailHref} type="ghost" variant="tertiary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>
           {mode === 'detail' ? 'Back to account' : 'Back to transaction'}
         </LinkButton>
       </div>
@@ -226,9 +226,9 @@ export function FinAccountTransactionDocument({ accountId, transactionId, projec
       </article>
 
       <div className="transaction-document-actions mx-auto mt-5 flex w-full max-w-[210mm] items-center justify-between gap-3">
-        <LinkButton href={amendHref} variant="outlined" size="sm" preIcon={<Pencil className="mr-2 h-4 w-4" />}>Amend transaction</LinkButton>
+        <LinkButton href={amendHref} type="outlined" variant="primary" size="sm" preIcon={<Pencil className="mr-2 h-4 w-4" />}>Amend transaction</LinkButton>
         {mode === 'detail'
-          ? <LinkButton href={printHref} variant="outlined" size="sm" preIcon={<Printer className="mr-2 h-4 w-4" />}>Print document</LinkButton>
+          ? <LinkButton href={printHref} type="outlined" variant="primary" size="sm" preIcon={<Printer className="mr-2 h-4 w-4" />}>Print document</LinkButton>
           : <Button onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print document</Button>}
       </div>
     </main>

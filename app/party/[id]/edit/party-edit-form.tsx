@@ -104,7 +104,7 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
               <legend className="text-sm font-medium">Entity Type</legend>
               <div role="radiogroup" aria-label="Entity Type" className="flex w-full gap-2">
                 {[{ value: 'person', label: 'Person' }, { value: 'organization', label: 'Organization' }].map((option) => (
-                  <Button key={option.value} type="button" variant="outlined" className={`min-w-0 flex-1 justify-start text-left ${type === option.value ? 'border-primary bg-primary/15 font-semibold text-primary ring-1 ring-primary/40 hover:bg-primary/20' : 'border-border bg-background'}`} role="radio" aria-checked={type === option.value} onClick={() => setType(option.value)}>
+                  <Button key={option.value} htmlType="button" type="outlined" variant="primary" className={`min-w-0 flex-1 justify-start text-left ${type === option.value ? 'border-primary bg-primary/15 font-semibold text-primary ring-1 ring-primary/40 hover:bg-primary/20' : 'border-border bg-background'}`} role="radio" aria-checked={type === option.value} onClick={() => setType(option.value)}>
                     <span className={`mr-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150 ${type === option.value ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 bg-background'}`}>
                       <span aria-hidden="true" className={`text-[11px] leading-none transition-all duration-150 ${type === option.value ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>✓</span>
                     </span>{option.label}
@@ -116,7 +116,7 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
               <legend className="text-sm font-medium">Tax Type</legend>
               <div role="radiogroup" aria-label="Tax Type" className="flex w-full gap-2">
                 {[{ value: 'pan', label: 'PAN' }, { value: 'vat', label: 'VAT' }, { value: 'none', label: 'None' }].map((option) => (
-                  <Button key={option.value} type="button" variant="outlined" className={`min-w-0 flex-1 justify-start text-left ${taxType === option.value ? 'border-primary bg-primary/15 font-semibold text-primary ring-1 ring-primary/40 hover:bg-primary/20' : 'border-border bg-background'}`} role="radio" aria-checked={taxType === option.value} onClick={() => setTaxType(option.value)}>
+                  <Button key={option.value} htmlType="button" type="outlined" variant="primary" className={`min-w-0 flex-1 justify-start text-left ${taxType === option.value ? 'border-primary bg-primary/15 font-semibold text-primary ring-1 ring-primary/40 hover:bg-primary/20' : 'border-border bg-background'}`} role="radio" aria-checked={taxType === option.value} onClick={() => setTaxType(option.value)}>
                     <span className={`mr-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150 ${taxType === option.value ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 bg-background'}`}>
                       <span aria-hidden="true" className={`text-[11px] leading-none transition-all duration-150 ${taxType === option.value ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>✓</span>
                     </span>{option.label}
@@ -146,7 +146,7 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
               <Card key={`contact-${index}`}>
                 <CardContent className="space-y-2 p-4">
                   <Input aria-label={`Contact ${index + 1}`} id={`contact-value-${index}`} value={contact.value} onChange={(event) => updateRow(contacts, setContacts, index, 'value', event.target.value)} placeholder="Enter a contact value" />
-                  {contacts.length > 1 ? <Button type="button" variant="text" className="h-auto px-0" onClick={() => setContacts(contacts.filter((_, rowIndex) => rowIndex !== index))}>Remove</Button> : null}
+                  {contacts.length > 1 ? <Button htmlType="button" type="ghost" variant="tertiary" className="h-auto px-0" onClick={() => setContacts(contacts.filter((_, rowIndex) => rowIndex !== index))}>Remove</Button> : null}
                 </CardContent>
               </Card>
             )) : (
@@ -176,7 +176,7 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
                     <div className="space-y-2"><Label htmlFor={`payment-type-${index}`}>Method</Label><Input id={`payment-type-${index}`} value={method.type} onChange={(event) => updateRow(paymentMethods, setPaymentMethods, index, 'type', event.target.value)} placeholder="e.g., bank, wallet" /></div>
                     <div className="space-y-2"><Label htmlFor={`payment-value-${index}`}>Details</Label><Input id={`payment-value-${index}`} value={method.value} onChange={(event) => updateRow(paymentMethods, setPaymentMethods, index, 'value', event.target.value)} placeholder="Enter payment details" /></div>
                   </div>
-                  {paymentMethods.length > 1 ? <Button type="button" variant="text" className="h-auto px-0" onClick={() => setPaymentMethods(paymentMethods.filter((_, rowIndex) => rowIndex !== index))}>Remove payment method</Button> : null}
+                  {paymentMethods.length > 1 ? <Button htmlType="button" type="ghost" variant="tertiary" className="h-auto px-0" onClick={() => setPaymentMethods(paymentMethods.filter((_, rowIndex) => rowIndex !== index))}>Remove payment method</Button> : null}
                 </CardContent>
               </Card>
             )) : (
@@ -187,8 +187,8 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
           </section>
 
           <div className="flex justify-start gap-2 mt-4">
-          <Button type="submit" disabled={isSaving}>{isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}{isSaving ? 'Saving…' : 'Save Party'}</Button>
-          <LinkButton href={`/party/${party.id}${projectQuery}`} variant="outlined">Cancel</LinkButton>
+          <Button htmlType="submit" disabled={isSaving}>{isSaving ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}{isSaving ? 'Saving…' : 'Save Party'}</Button>
+          <LinkButton href={`/party/${party.id}${projectQuery}`} type="outlined" variant="primary">Cancel</LinkButton>
         </div>
       </form>
     </div>

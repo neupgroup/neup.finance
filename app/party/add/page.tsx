@@ -151,7 +151,7 @@ export default function AddPartyPage() {
                 </div>
               ) : null}
             </div>
-            <Button type="button" variant="text" className="h-auto justify-start px-0 py-0" onClick={handleExtractName} disabled={isExtracting || (!name.trim() && !nameInformation.trim())}>
+            <Button htmlType="button" type="ghost" variant="tertiary" className="h-auto justify-start px-0 py-0" onClick={handleExtractName} disabled={isExtracting || (!name.trim() && !nameInformation.trim())}>
               {isExtracting ? <Loader className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               {isExtracting ? 'Extracting…' : 'Extract from it'}
             </Button>
@@ -209,11 +209,11 @@ export default function AddPartyPage() {
           </div>
 
           <div className="flex justify-start gap-2 mt-4">
-            <Button type="submit" disabled={isSubmitting}>
+            <Button htmlType="submit" disabled={isSubmitting}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Save Party
             </Button>
-            <LinkButton href={`/party${projectQuery}`} variant="outlined">Cancel</LinkButton>
+            <LinkButton href={`/party${projectQuery}`} type="outlined" variant="primary">Cancel</LinkButton>
           </div>
         </form>
       </div>

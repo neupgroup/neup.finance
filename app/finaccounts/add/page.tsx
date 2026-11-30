@@ -107,7 +107,7 @@ export default function AddFinAccountPage() {
   return (
 
       <div className="space-y-4">
-        <LinkButton href={accountListHref} variant="text" className="w-fit pl-0" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to accounts</LinkButton>
+        <LinkButton href={accountListHref} type="ghost" variant="tertiary" className="w-fit pl-0" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to accounts</LinkButton>
 
         <div className="max-w-2xl space-y-4">
           <div className="space-y-1">
@@ -129,7 +129,7 @@ export default function AddFinAccountPage() {
                 {selectedAccountType?.value === 'Cash' ? (
                   <div className="flex flex-wrap gap-2" aria-label="Suggested cash account names">
                     {accountNameSuggestions.map((suggestion) => (
-                      <Button key={suggestion} type="button" variant="outlined" size="sm" onClick={() => setAccountName(suggestion)}>
+                      <Button key={suggestion} htmlType="button" type="outlined" variant="primary" size="sm" onClick={() => setAccountName(suggestion)}>
                         {suggestion}
                       </Button>
                     ))}
@@ -210,7 +210,7 @@ export default function AddFinAccountPage() {
             </div>
 
             <div className="flex items-center justify-end">
-              <Button type="submit" disabled={isSubmitting}>
+              <Button htmlType="submit" disabled={isSubmitting}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Account
               </Button>

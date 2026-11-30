@@ -85,7 +85,7 @@ export function DateChoiceInput({ value, onChange, className }: DateChoiceInputP
   return (
     <div className={cn("space-y-2", className)}>
       {!showOptions ? (
-        <Button type="button" variant="outlined" className="w-fit gap-2" onClick={() => setMode("custom")}>
+        <Button htmlType="button" type="outlined" variant="primary" className="w-fit gap-2" onClick={() => setMode("custom")}>
           <Check className="h-4 w-4" />
           Not today
         </Button>
@@ -95,32 +95,32 @@ export function DateChoiceInput({ value, onChange, className }: DateChoiceInputP
         <div className="space-y-2 rounded-md border bg-background p-3">
           <div className="flex flex-wrap gap-2">
             <Button
-              type="button"
-              variant={mode === "today" ? "tinted" : "outlined"}
+              htmlType="button"
+              type={mode === "today" ? "tinted" : "outlined"} variant="primary"
               size="sm"
               onClick={() => selectPreset("today")}
             >
               Today
             </Button>
             <Button
-              type="button"
-              variant={mode === "yesterday" ? "tinted" : "outlined"}
+              htmlType="button"
+              type={mode === "yesterday" ? "tinted" : "outlined"} variant="primary"
               size="sm"
               onClick={() => selectPreset("yesterday")}
             >
               Yesterday
             </Button>
             <Button
-              type="button"
-              variant={mode === "tomorrow" ? "tinted" : "outlined"}
+              htmlType="button"
+              type={mode === "tomorrow" ? "tinted" : "outlined"} variant="primary"
               size="sm"
               onClick={() => selectPreset("tomorrow")}
             >
               Tomorrow
             </Button>
             <Button
-              type="button"
-              variant={mode === "custom" ? "tinted" : "outlined"}
+              htmlType="button"
+              type={mode === "custom" ? "tinted" : "outlined"} variant="primary"
               size="sm"
               onClick={() => {
                 setMode("custom");

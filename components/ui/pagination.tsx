@@ -55,7 +55,7 @@ const PaginationLink = ({
 }: PaginationLinkProps) => (
     <Button
         aria-current={isActive ? 'page' : undefined}
-        variant={isActive ? 'outlined' : 'text'}
+        type={isActive ? 'outlined' : 'ghost'} variant="tertiary"
         size={size}
         className={cn(className)}
         {...props}

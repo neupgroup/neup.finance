@@ -202,7 +202,7 @@ export default function ProjectProfilePage() {
             <div className="space-y-3 sm:col-span-2">
               {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
               {notice ? <p role="status" className="text-sm text-green-600">{notice}</p> : null}
-              <Button type="submit" disabled={isLoading || isSaving || !name.trim()}>{isSaving ? 'Saving…' : 'Save changes'}</Button>
+              <Button htmlType="submit" disabled={isLoading || isSaving || !name.trim()}>{isSaving ? 'Saving…' : 'Save changes'}</Button>
             </div>
           </CardContent>
         </Card>

@@ -72,7 +72,7 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
   return (
     <main className="mx-auto max-w-5xl space-y-5">
       <div className="flex items-center justify-between gap-3 print:hidden">
-        <LinkButton href={backHref} variant="text" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to {listLabel}</LinkButton>
+        <LinkButton href={backHref} type="ghost" variant="tertiary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to {listLabel}</LinkButton>
       </div>
       <article className="space-y-8 rounded-lg border bg-background p-6 shadow-sm md:p-10 print:border-0 print:shadow-none">
         <header className="flex flex-wrap justify-between gap-5 border-b pb-6">
@@ -128,20 +128,20 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
           <LinkButton href={paymentHref} preIcon={<ArrowRight className="mr-2 h-4 w-4" />}>Record Customer Payment</LinkButton>
         ) : null}
         {type === 'proforma-invoice' && hasPayment && !isCanceled ? (
-          <Button type="button" onClick={() => runLifecycleAction('generate-invoice')} disabled={isUpdating}>
+          <Button htmlType="button" onClick={() => runLifecycleAction('generate-invoice')} disabled={isUpdating}>
             {isUpdating ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
             Generate Invoice
           </Button>
         ) : null}
         {(type === 'quotation' || type === 'sales-order') && !isCanceled && record.status.toLowerCase() !== 'converted' ? (
-          <Button type="button" onClick={() => runLifecycleAction('convert')} disabled={isUpdating}>
+          <Button htmlType="button" onClick={() => runLifecycleAction('convert')} disabled={isUpdating}>
             {isUpdating ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
             {nextLabel}
           </Button>
         ) : null}
         {isCanceled ? <span className="text-sm font-medium text-destructive">This document is canceled.</span> : null}
         {!isCanceled && record.status.toLowerCase() !== 'converted' && type !== 'invoice' && !(type === 'proforma-invoice' && hasPayment) ? (
-          <Button type="button" variant="outlined" className="border-destructive text-destructive hover:bg-destructive/10" onClick={() => runLifecycleAction('cancel')} disabled={isUpdating}>
+          <Button htmlType="button" type="outlined" variant="primary" className="border-destructive text-destructive hover:bg-destructive/10" onClick={() => runLifecycleAction('cancel')} disabled={isUpdating}>
             <XCircle className="mr-2 h-4 w-4" /> Cancel {documentLabel}
           </Button>
         ) : null}

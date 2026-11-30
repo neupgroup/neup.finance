@@ -249,8 +249,8 @@ function ReviewTransactionForm() {
                             return (
                                 <Button
                                     key={item.value}
-                                    type="button"
-                                    variant="text"
+                                    htmlType="button"
+                                    type="ghost" variant="tertiary"
                                     alignment="left"
                                     onClick={() => setDirection(item.value)}
                                     aria-pressed={isActive}
@@ -352,11 +352,11 @@ function ReviewTransactionForm() {
             )}
 
             <div className="flex justify-start gap-2 mt-4">
-                <Button type="submit" disabled={isSubmitting}>
+                <Button htmlType="submit" disabled={isSubmitting}>
                     {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : null}
                     Commit Transaction
                 </Button>
-                <LinkButton href={`/home${projectQuery}`} variant="outlined">Cancel</LinkButton>
+                <LinkButton href={`/home${projectQuery}`} type="outlined" variant="primary">Cancel</LinkButton>
             </div>
         </form>
     )
@@ -368,7 +368,7 @@ export default function ReviewTransactionPage() {
     return (
 
         <div className="mx-auto max-w-2xl space-y-4">
-            <Button variant="text" onClick={() => router.back()} className="-ml-4">
+            <Button type="ghost" variant="tertiary" onClick={() => router.back()} className="-ml-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
             </Button>

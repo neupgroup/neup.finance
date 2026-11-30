@@ -132,7 +132,7 @@ export default function ImportTransactionsPage() {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <LinkButton href={transactionsHref} variant="text" className="w-fit -ml-3 text-muted-foreground hover:text-foreground" preIcon={<ArrowLeft className="h-4 w-4" />}>Back to transactions</LinkButton>
+          <LinkButton href={transactionsHref} type="ghost" variant="tertiary" className="w-fit -ml-3 text-muted-foreground hover:text-foreground" preIcon={<ArrowLeft className="h-4 w-4" />}>Back to transactions</LinkButton>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
               <h1 className="text-3xl font-bold tracking-tight">Import Transactions</h1>
@@ -151,8 +151,8 @@ export default function ImportTransactionsPage() {
                   {(['csv', 'json'] as const).map((item) => (
                     <Button
                       key={item}
-                      type="button"
-                      variant={format === item ? 'solid' : 'text'}
+                      htmlType="button"
+                      type={format === item ? 'solid' : 'ghost'} variant="tertiary"
                       className="h-8"
                       onClick={() => {
                         setFormat(item);
@@ -243,8 +243,8 @@ export default function ImportTransactionsPage() {
           ) : null}
 
           <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <LinkButton href={transactionsHref} variant="outlined">Cancel</LinkButton>
-            <Button type="submit" disabled={isSubmitting || rowCount === 0}>
+            <LinkButton href={transactionsHref} type="outlined" variant="primary">Cancel</LinkButton>
+            <Button htmlType="submit" disabled={isSubmitting || rowCount === 0}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
               Import transactions
             </Button>

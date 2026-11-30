@@ -124,7 +124,7 @@ export default function FinAccountsPage() {
                           <p className="text-sm text-muted-foreground">Add a new cash, bank, or investment account.</p>
                         </div>
                       </div>
-                      <Button variant="text" size="icon" className="shrink-0">
+                      <Button type="ghost" variant="tertiary" size="icon" className="shrink-0">
                         <PlusCircle className="h-5 w-5" />
                       </Button>
                     </div>
@@ -146,7 +146,7 @@ export default function FinAccountsPage() {
                           <p className="text-sm text-muted-foreground">Add a new cash, bank, or investment account.</p>
                         </div>
                       </div>
-                      <Button variant="text" size="icon" className="shrink-0">
+                      <Button type="ghost" variant="tertiary" size="icon" className="shrink-0">
                         <PlusCircle className="h-5 w-5" />
                       </Button>
                     </div>
@@ -170,7 +170,7 @@ export default function FinAccountsPage() {
                           </div>
                           <div className="flex items-center gap-4">
                             <AccountBalance accountId={account.id} currency={account.currency} fallbackBalance={account.balance} />
-                            <Button variant="text" size="icon">
+                            <Button type="ghost" variant="tertiary" size="icon">
                               <MoreVertical className="h-5 w-5" />
                             </Button>
                           </div>

@@ -244,7 +244,7 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
                     stepLineValue(line.id, 'tax', event.key === 'ArrowUp' ? 1 : -1);
                   }} /><span className="shrink-0 text-sm text-muted-foreground">%</span></div></td>
                   <td className="whitespace-nowrap px-3 py-2 text-right font-medium">{formatMoney(calculateQuotationLine(line).total)}</td>
-                  <td className="px-2 py-2"><Button type="button" variant="text" size="icon" aria-label="Remove item" disabled={lines.length === 1} onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}><Trash2 className="h-4 w-4" /></Button></td>
+                  <td className="px-2 py-2"><Button htmlType="button" type="ghost" variant="tertiary" size="icon" aria-label="Remove item" disabled={lines.length === 1} onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}><Trash2 className="h-4 w-4" /></Button></td>
                 </tr>
               ))}
               <tr
@@ -287,16 +287,16 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
         </div>
 
         <section className="space-y-3 border-t pt-5">
-          {showTerms ? <div className="space-y-2"><Label htmlFor="quotation-terms">Terms and Conditions</Label><Textarea id="quotation-terms" rows={3} value={terms} onChange={(event) => setTerms(event.target.value)} placeholder="Enter terms and conditions" /></div> : <Button type="button" variant="text" className="px-0" onClick={() => setShowTerms(true)}>+ Add Terms and Conditions</Button>}
+          {showTerms ? <div className="space-y-2"><Label htmlFor="quotation-terms">Terms and Conditions</Label><Textarea id="quotation-terms" rows={3} value={terms} onChange={(event) => setTerms(event.target.value)} placeholder="Enter terms and conditions" /></div> : <Button htmlType="button" type="ghost" variant="tertiary" className="px-0" onClick={() => setShowTerms(true)}>+ Add Terms and Conditions</Button>}
         </section>
         <section className="space-y-3 border-t pt-5">
           <div className="space-y-2"><Label htmlFor="quotation-tags">Reporting Tags</Label><Input id="quotation-tags" value={tags} onChange={(event) => setTags(event.target.value)} placeholder="Add tags separated by commas" /></div>
         </section>
         <div className="flex items-center justify-between border-t pt-4">
-          <LinkButton href={backHref} variant="outlined" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back</LinkButton>
+          <LinkButton href={backHref} type="outlined" variant="primary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back</LinkButton>
           <div className="flex items-center gap-2">
-            <Button type="submit" disabled={isSaving || !selectedParty}><Save className="mr-2 h-4 w-4" />{isSaving ? 'Saving…' : `Save ${documentLabel}`}</Button>
-            <LinkButton href={backHref} variant="text" size="icon" aria-label={`Close ${documentLabel.toLowerCase()}`}><X className="h-5 w-5" /></LinkButton>
+            <Button htmlType="submit" disabled={isSaving || !selectedParty}><Save className="mr-2 h-4 w-4" />{isSaving ? 'Saving…' : `Save ${documentLabel}`}</Button>
+            <LinkButton href={backHref} type="ghost" variant="tertiary" size="icon" aria-label={`Close ${documentLabel.toLowerCase()}`}><X className="h-5 w-5" /></LinkButton>
           </div>
         </div>
       </div>

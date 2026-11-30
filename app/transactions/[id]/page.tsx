@@ -140,7 +140,7 @@ function AddLineItemForm({ transactionId, currency, accountOptions, onAddLine }:
             </div>
 
             <div className="flex justify-start">
-                <Button type="submit" disabled={isSubmitting}>
+                <Button htmlType="submit" disabled={isSubmitting}>
                     {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin"/> : null }
                     Add Line
                 </Button>
@@ -211,7 +211,7 @@ export default function TransactionDetailPage() {
 
         <div className="mx-auto space-y-4">
              <div className="flex justify-between items-center">
-                <Button variant="text" onClick={() => router.back()} className="-ml-4">
+                <Button type="ghost" variant="tertiary" onClick={() => router.back()} className="-ml-4">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back
                 </Button>
@@ -266,7 +266,7 @@ export default function TransactionDetailPage() {
                 <div>
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-2xl font-bold">Line Items</h2>
-                        <Button variant="outlined" onClick={() => setShowAddLineForm(prev => !prev)}>
+                        <Button type="outlined" variant="primary" onClick={() => setShowAddLineForm(prev => !prev)}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             {showAddLineForm ? 'Cancel' : 'Add Line Item'}
                         </Button>
@@ -312,7 +312,7 @@ export default function TransactionDetailPage() {
                       : [['payment_voucher', 'Payment Voucher'], ['payment_advise', 'Payment Advice']]
                     ).map(([type, label]) => (
                       <Link key={type} href={`/print/${encodeURIComponent(id)}?type=${type}`} target="_blank">
-                        <Button variant="outlined"><Printer className="mr-2 h-4 w-4" />{label}</Button>
+                        <Button type="outlined" variant="primary"><Printer className="mr-2 h-4 w-4" />{label}</Button>
                       </Link>
                     ))}
                 </div>

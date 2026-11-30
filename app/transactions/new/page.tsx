@@ -532,7 +532,7 @@ export default function AddTransactionPage() {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <LinkButton href={backHref} variant="text" className="w-fit -ml-3 text-muted-foreground hover:text-foreground" preIcon={<ArrowLeft className="h-4 w-4" />}>{isSalesDocument ? 'Back to sales documents' : 'Back to transactions'}</LinkButton>
+          <LinkButton href={backHref} type="ghost" variant="tertiary" className="w-fit -ml-3 text-muted-foreground hover:text-foreground" preIcon={<ArrowLeft className="h-4 w-4" />}>{isSalesDocument ? 'Back to sales documents' : 'Back to transactions'}</LinkButton>
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{recordDetails ? `Record ${recordDetails.label}` : 'Add Transaction'}</h1>
             <p className="text-muted-foreground">{recordDetails ? `Enter the details for this ${recordDetails.label.toLowerCase()}.` : 'Fill in the essentials and save.'}</p>
@@ -565,8 +565,8 @@ export default function AddTransactionPage() {
               {errors.title ? <p className="text-sm font-medium text-destructive">{errors.title}</p> : null}
               {!showDescription && (
                 <Button
-                  type="button"
-                  variant="outlined"
+                  htmlType="button"
+                  type="outlined" variant="primary"
                   className="w-fit gap-2"
                   onClick={() => setShowDescription(true)}
                 >
@@ -614,8 +614,8 @@ export default function AddTransactionPage() {
                   {recommendedParties.map((party) => (
                     <Button
                       key={party.id}
-                      type="button"
-                      variant={partyId === party.id ? 'solid' : 'outlined'}
+                      htmlType="button"
+                      type={partyId === party.id ? 'solid' : 'outlined'} variant="primary"
                       size="sm"
                       className="h-7 rounded-full px-3 text-xs"
                       onClick={() => setPartyId(party.id)}
@@ -650,8 +650,8 @@ export default function AddTransactionPage() {
                   return (
                     <Button
                       key={item.value}
-                      type="button"
-                      variant="text"
+                      htmlType="button"
+                      type="ghost" variant="tertiary"
                       alignment="left"
                       onKeyDown={(event) => {
                         if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
@@ -767,8 +767,8 @@ export default function AddTransactionPage() {
                 {transactionSubblockTemplates.map((template) => (
                   <Button
                     key={template.templateLabel}
-                    type="button"
-                    variant="outlined"
+                    htmlType="button"
+                    type="outlined" variant="primary"
                     size="sm"
                     className="h-7 rounded-full px-3 text-xs"
                     onClick={() => addTransactionSubblock(template)}
@@ -868,7 +868,7 @@ export default function AddTransactionPage() {
                   />
                 </div>
                 <div className="flex items-end md:col-span-5">
-                  <Button type="button" onClick={() => addTransactionSubblock(subblockForm)}>
+                  <Button htmlType="button" onClick={() => addTransactionSubblock(subblockForm)}>
                     Add subblock
                   </Button>
                 </div>
@@ -887,8 +887,8 @@ export default function AddTransactionPage() {
                         {formatTransactionBlockNumber(subblock.amount)}
                       </div>
                       <Button
-                        type="button"
-                        variant="text"
+                        htmlType="button"
+                        type="ghost" variant="tertiary"
                         size="sm"
                         onClick={() =>
                           setTransactionSubblocks((current) =>
@@ -991,8 +991,8 @@ export default function AddTransactionPage() {
 
           <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex gap-2">
-              <LinkButton href={backHref} variant="outlined">Cancel</LinkButton>
-              <Button type="submit" disabled={isSubmitting}>
+              <LinkButton href={backHref} type="outlined" variant="primary">Cancel</LinkButton>
+              <Button htmlType="submit" disabled={isSubmitting}>
                 {isSubmitting ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Save transaction
               </Button>
