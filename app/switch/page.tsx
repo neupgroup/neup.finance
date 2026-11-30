@@ -92,7 +92,8 @@ export default function SwitchPage() {
           <div className="divide-y">
             <LinkButton
               href={`/switch/new${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
-              variant="text"
+              type="ghost"
+              variant="tertiary"
               alignment="left"
               className={stackedCardClassName(0, projects.length + 1, 'flex h-auto w-full items-center justify-between p-4 text-left')}
             >
@@ -109,7 +110,8 @@ export default function SwitchPage() {
                 <Button
                   key={project.id}
                   type="button"
-                  variant="text"
+                  type="ghost"
+                  variant="tertiary"
                   alignment="left"
                   aria-current={isSelected ? 'true' : undefined}
                   className={stackedCardClassName(index + 1, projects.length + 1, `flex h-auto w-full items-center justify-between p-4 text-left ${isSelected ? 'bg-primary/20 hover:bg-primary/30' : ''}`)}
