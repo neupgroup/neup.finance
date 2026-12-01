@@ -43,7 +43,7 @@ const sidebarGroups: SidebarLinkGroup[] = [
     ],
   },
   {
-    label: 'Projects',
+    label: 'Books',
     links: [
       { href: '/projects', label: 'Home', icon: Building2 },
       { href: '/projects/profile', label: 'Profile', icon: ContactRound },
@@ -53,8 +53,8 @@ const sidebarGroups: SidebarLinkGroup[] = [
   {
     label: 'Manage',
     links: [
-      { href: '/switch', label: 'Switch project', icon: Repeat2 },
-      { href: '/projects', label: 'Projects', icon: FolderKanban },
+      { href: '/switch', label: 'Switch book', icon: Repeat2 },
+      { href: '/projects', label: 'Books', icon: FolderKanban },
       { href: '/manage/accounts', label: 'Accounts', icon: BriefcaseBusiness },
       { href: '/settings', label: 'Settings', icon: Settings },
     ],
@@ -71,7 +71,7 @@ function AppShell({ children, account }: {
   const [embeddedSession, setEmbeddedSession] = useState(hasEmbeddedQuery);
   const isEmbedded = hasEmbeddedQuery || embeddedSession;
   const embeddedApp = searchParams.get('app')?.trim();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
 
   useEffect(() => {
     if (hasEmbeddedQuery) setEmbeddedSession(true);
@@ -99,8 +99,8 @@ function AppShell({ children, account }: {
         || destination.pathname.startsWith('/_next')) {
         return value.toString();
       }
-      if (projectId && !destination.searchParams.has('project')) {
-        destination.searchParams.set('project', projectId);
+      if (projectId && !destination.searchParams.has('book')) {
+        destination.searchParams.set('book', projectId);
       }
       if (isEmbedded) {
         destination.searchParams.set('embedded', 'true');

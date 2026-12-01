@@ -145,10 +145,10 @@ function GenericTransactionFormPage() {
   const isSalesDocument = salesDocumentTypes.has(recordType);
   const isProformaInvoice = recordType === 'proforma-invoice';
   const isIncomeRecord = recordType === 'sales-income' || recordType === 'service-income';
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const backHref = isSalesDocument
-    ? `/documents?type=${encodeURIComponent(recordType)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
-    : `/transactions${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+    ? `/documents?type=${encodeURIComponent(recordType)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`
+    : `/transactions${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { toast } = useToast();
   const { user } = useUser();
   const { data: parties } = useParties();
@@ -438,7 +438,7 @@ function GenericTransactionFormPage() {
             description: `A new transaction for ${totalAmountCurrency} ${saved.final_amount ?? resolvedTransactionTotal} has been successfully added.`,
         });
 
-        router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`);
+        router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`);
 
     } catch (error) {
         console.error("Error adding transaction: ", error);

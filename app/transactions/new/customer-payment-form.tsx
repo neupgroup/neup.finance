@@ -51,7 +51,7 @@ function formatMoney(value: number, currency: string) {
 export default function CustomerPaymentForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const proformaId = searchParams.get('sourceDocumentId')?.trim() ?? '';
   const isLinkedPayment = Boolean(proformaId);
   const { toast } = useToast();
@@ -240,8 +240,8 @@ export default function CustomerPaymentForm() {
       if (isLinkedPayment) await updateDocumentLifecycle(proformaId, { action: 'record-payment', transactionId: saved.id });
       toast({ name: 'app', title: 'Customer payment recorded', description: `${currency} ${receivedAmount.toFixed(2)} received from ${customer.name}.` });
       router.push(isLinkedPayment
-        ? `/documents/${encodeURIComponent(proformaId)}?type=proforma-invoice${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
-        : `/transactions/${encodeURIComponent(saved.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`);
+        ? `/documents/${encodeURIComponent(proformaId)}?type=proforma-invoice${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`
+        : `/transactions/${encodeURIComponent(saved.id)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`);
     } catch (error) {
       toast({ name: 'app', state: 'error', title: 'Could not record customer payment', description: error instanceof Error ? error.message : 'Please try again.' });
     } finally {
@@ -250,11 +250,11 @@ export default function CustomerPaymentForm() {
   };
 
   if (isLinkedPayment && isLoading) return <main className="mx-auto max-w-5xl p-6 text-sm text-muted-foreground">Loading proforma invoice…</main>;
-  if (isLinkedPayment && !proforma) return <main className="mx-auto max-w-5xl space-y-4 p-6"><p>Proforma invoice not found.</p><LinkButton href={`/documents${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`}>Back to documents</LinkButton></main>;
+  if (isLinkedPayment && !proforma) return <main className="mx-auto max-w-5xl space-y-4 p-6"><p>Proforma invoice not found.</p><LinkButton href={`/documents${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`}>Back to documents</LinkButton></main>;
 
   const backHref = isLinkedPayment
-    ? `/documents/${encodeURIComponent(proformaId)}?type=proforma-invoice${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
-    : `/documents/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+    ? `/documents/${encodeURIComponent(proformaId)}?type=proforma-invoice${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`
+    : `/documents/add${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const payableLabel = 'Tax Payable';
 
   return (

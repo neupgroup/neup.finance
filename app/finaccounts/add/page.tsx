@@ -54,8 +54,8 @@ export default function AddFinAccountPage() {
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
-  const accountListHref = `/finaccounts${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const accountListHref = `/finaccounts${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
 
   const [accountName, setAccountName] = useState('');
   const [selectedAccountType, setSelectedAccountType] = useState<SnappyCardSelectOption<AccountType> | null>(null);

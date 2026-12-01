@@ -23,7 +23,7 @@ The printable page for transaction documents selected through `/print` query par
 const PrintPage = async ({ searchParams }: { searchParams: Promise<{ type?: string; id?: string; accountId?: string; transactionId?: string; project?: string }> }) => {
     const query = await searchParams;
     if (query.type === 'bank-transaction' && query.transactionId) {
-        redirect(`/print/${encodeURIComponent(query.transactionId)}?type=bank-transaction&accountId=${encodeURIComponent(query.accountId ?? '')}${query.project ? `&project=${encodeURIComponent(query.project)}` : ''}`);
+        redirect(`/print/${encodeURIComponent(query.transactionId)}?type=bank-transaction&accountId=${encodeURIComponent(query.accountId ?? '')}${query.project ? `&book=${encodeURIComponent(query.project)}` : ''}`);
     }
     if (query.type === 'transaction' && query.id) redirect(`/print/${encodeURIComponent(query.id)}?type=invoice`);
     notFound();

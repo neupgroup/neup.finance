@@ -18,14 +18,14 @@ function createTaxRow(): ProjectTax {
 // Manage the tax names and rates available to this project.
 export default function BookTaxesPage() {
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const { data: savedTaxes, isLoading } = useProjectTaxes(projectId || undefined);
   const { toast } = useToast();
   const [draft, setDraft] = useState<ProjectTax[] | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const taxes = draft ?? savedTaxes ?? [];
   const canEdit = Boolean(projectId);
-  const accountsHref = `/finaccounts${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const accountsHref = `/finaccounts${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
 
   // Update one tax definition field in the editable draft.
   const updateTax = (id: string, field: 'name' | 'rate', value: string) => {

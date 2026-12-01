@@ -9,8 +9,8 @@ type QueryResult<T> = { data: T | undefined; isLoading: boolean; error: Error | 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const url = new URL(path, typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
   if (typeof window !== 'undefined') {
-    const projectId = new URLSearchParams(window.location.search).get('project');
-    if (projectId && !url.searchParams.has('project')) url.searchParams.set('project', projectId);
+    const projectId = new URLSearchParams(window.location.search).get('book');
+    if (projectId && !url.searchParams.has('book')) url.searchParams.set('book', projectId);
   }
   const requestPath = getApiPath(`${url.pathname}${url.search}`);
   const response = await fetch(requestPath, {
@@ -112,7 +112,7 @@ export type PartyListItem = {
 export type ProjectOption = { id: string; name: string; roles: string[]; selected: boolean; details?: unknown; account?: { displayName?: string | null; neupid?: string | null } | null };
 
 export function useSelectedProject(projectId?: string) {
-  const endpoint = `/bridge/api.v1/projects${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const endpoint = `/bridge/api.v1/projects${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const query = useQuery<ProjectOption[]>(endpoint);
   return { ...query, project: query.data?.find((project) => project.selected) ?? (projectId ? query.data?.[0] : undefined) };
 }
@@ -125,12 +125,12 @@ export function useTransactionsList(limit?: number, assetGroupId?: string) {
 }
 
 export function useProjectBooks(projectId?: string) {
-  const endpoint = `/bridge/api.v1/books${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const endpoint = `/bridge/api.v1/books${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   return useQuery<FinBook[]>(endpoint);
 }
 
 export function useProjectChartOfAccounts(projectId?: string) {
-  const endpoint = `/bridge/api.v1/chart-of-accounts${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const endpoint = `/bridge/api.v1/chart-of-accounts${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   return useQuery<ChartOfAccountOption[]>(endpoint);
 }
 
@@ -138,13 +138,13 @@ export type ProjectTax = { id: string; name: string; rate: number };
 
 // Load the tax definitions configured for the selected project.
 export function useProjectTaxes(projectId?: string) {
-  const endpoint = `/bridge/api.v1/books/taxes${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const endpoint = `/bridge/api.v1/books/taxes${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   return useQuery<ProjectTax[]>(endpoint);
 }
 
 export function useFinAccountTransactions(accountId?: string, projectId?: string) {
   const endpoint = accountId
-    ? `/bridge/api.v1/books/${encodeURIComponent(accountId)}/transactions${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`
+    ? `/bridge/api.v1/books/${encodeURIComponent(accountId)}/transactions${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`
     : null;
   return useQuery<FinAccountTransaction[]>(endpoint);
 }
@@ -158,7 +158,7 @@ export function useAccountProfile(enabled = true) {
 }
 
 export function useParties(projectId?: string) {
-  const endpoint = `/bridge/api.v1/parties${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const endpoint = `/bridge/api.v1/parties${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   return useQuery<PartyListItem[]>(endpoint);
 }
 

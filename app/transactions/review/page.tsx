@@ -34,8 +34,8 @@ const transactionDirections: {value: TransactionDirection, label: string, descri
 function ReviewTransactionForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const projectId = searchParams.get('project')?.trim();
-    const projectQuery = projectId ? `?project=${encodeURIComponent(projectId)}` : '';
+    const projectId = searchParams.get('book')?.trim();
+    const projectQuery = projectId ? `?book=${encodeURIComponent(projectId)}` : '';
     const { toast } = useToast();
     const { user } = useUser();
     const { data: parties } = useParties();

@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   );
   if (!account) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const selectedProjectId = req.nextUrl.searchParams.get('project');
+  const selectedProjectId = req.nextUrl.searchParams.get('book');
   const projects = await getProjectsForAccount(account.id);
   const projectIds = projects.map((project) => project.id);
   const [accountProfile, projectDetails] = await Promise.all([
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest) {
   const account = await ensureAccountRecord(req.cookies.get('auth')?.value);
   if (!account) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const projectId = req.nextUrl.searchParams.get('project')?.trim();
+  const projectId = req.nextUrl.searchParams.get('book')?.trim();
   if (!projectId) return NextResponse.json({ error: 'Project is required' }, { status: 400 });
   const grant = await prisma.access.findFirst({
     where: { accountId: account.id, projectId, status: 'active', project: { status: 'active' } },

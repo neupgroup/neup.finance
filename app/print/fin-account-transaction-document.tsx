@@ -74,10 +74,10 @@ export function FinAccountTransactionDocument({ accountId, transactionId, projec
   mode: 'detail' | 'print';
   documentType?: string;
 }) {
-  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const detailHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const amendHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}/ammend${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const printHref = `/print/${encodeURIComponent(transactionId)}?source=banktransaction&id=${encodeURIComponent(transactionId)}&type=bank-transaction&accountId=${encodeURIComponent(accountId)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const detailHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const amendHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}/ammend${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const printHref = `/print/${encodeURIComponent(transactionId)}?source=banktransaction&id=${encodeURIComponent(transactionId)}&type=bank-transaction&accountId=${encodeURIComponent(accountId)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
   const { data: transactions, isLoading: areTransactionsLoading } = useFinAccountTransactions(accountId, projectId);
   const { project, isLoading: isProjectLoading } = useSelectedProject(projectId);
   const { data: parties, isLoading: arePartiesLoading } = useParties(projectId);

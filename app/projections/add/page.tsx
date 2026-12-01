@@ -29,8 +29,8 @@ import { Switch } from '@neup/components/ui/switch';
 export default function AddProjectionPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
-  const projectionsHref = `/projections${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const projectionsHref = `/projections${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { toast } = useToast();
   const { user } = useUser();
   const { data: parties } = useParties();

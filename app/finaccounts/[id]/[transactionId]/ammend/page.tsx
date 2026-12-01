@@ -32,8 +32,8 @@ export default function AmendFinAccountTransactionPage() {
   const router = useRouter();
   const accountId = params.id;
   const transactionId = params.transactionId;
-  const projectId = searchParams.get('project')?.trim();
-  const detailHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const detailHref = `/finaccounts/${encodeURIComponent(accountId)}/${encodeURIComponent(transactionId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { toast } = useToast();
   const { data: accounts, isLoading: isAccountsLoading } = useProjectBooks();
   const { data: transactions, isLoading: areTransactionsLoading } = useFinAccountTransactions(accountId);

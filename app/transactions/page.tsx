@@ -35,8 +35,8 @@ export default function TransactionsPage() {
     }).format(amount);
   const withProject = (href: string) => {
     const url = new URL(href, 'https://transactions.local');
-    const projectId = searchParams.get('project')?.trim();
-    if (projectId) url.searchParams.set('project', projectId);
+    const projectId = searchParams.get('book')?.trim();
+    if (projectId) url.searchParams.set('book', projectId);
     return `${url.pathname}${url.search}${url.hash}`;
   };
 

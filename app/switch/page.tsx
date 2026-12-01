@@ -20,7 +20,7 @@ function buildProjectDestination(destination: string, projectId: string, origin:
     return new URL('/', origin);
   }
   url.searchParams.delete('redirectsTo');
-  url.searchParams.set('project', projectId);
+  url.searchParams.set('book', projectId);
   return url;
 }
 
@@ -63,14 +63,14 @@ export default function SwitchPage() {
 
     router.push(`${withoutAppBasePath(url.pathname)}${url.search}${url.hash}`);
   };
-  const selectedProjectId = searchParams.get('project');
+  const selectedProjectId = searchParams.get('book');
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">Your Projects</h1>
-          <p className="text-sm text-muted-foreground">Choose a project to open or create a new one.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Your Books</h1>
+          <p className="text-sm text-muted-foreground">Choose a book to open or create a new one.</p>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ export default function SwitchPage() {
             >
               <span className="flex items-center gap-4">
                 <span className="rounded-full bg-muted p-2"><PlusCircle className="h-5 w-5 text-muted-foreground" /></span>
-                <span><span className="block font-semibold">Create Project</span><span className="text-sm text-muted-foreground">Add a new project to organize your work.</span></span>
+                <span><span className="block font-semibold">Create Book</span><span className="text-sm text-muted-foreground">Add a new book to organize your finance data.</span></span>
               </span>
               <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
             </LinkButton>

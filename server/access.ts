@@ -11,7 +11,7 @@ export type ProjectAccess = {
 export async function getProjectAccess(req: NextRequest): Promise<ProjectAccess | null> {
   return getProjectAccessForToken(
     req.cookies.get('auth')?.value ?? req.headers.get('x-auth-account') ?? undefined,
-    req.nextUrl.searchParams.get('project')?.trim(),
+    req.nextUrl.searchParams.get('book')?.trim(),
   );
 }
 

@@ -120,7 +120,7 @@ function getDocumentTypeIcon(type: DocumentType) {
 // Build a stable URL that keeps the selected project in the document flow.
 function withProject(href: string, projectId: string | null) {
   const url = new URL(href, 'https://documents.local');
-  if (projectId) url.searchParams.set('project', projectId);
+  if (projectId) url.searchParams.set('book', projectId);
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
@@ -156,7 +156,7 @@ export default function SalesDocumentsPage() {
   const searchParams = useSearchParams();
   const type = searchParams.get('type') ?? '';
   const selectedType = documentTypes.find(([value]) => value === type);
-  const projectId = searchParams.get('project')?.trim() || null;
+  const projectId = searchParams.get('book')?.trim() || null;
   const { data: transactions, isLoading: areTransactionsLoading } = useTransactionsList();
   const { quotations, isLoading: areQuotationsLoading } = useDocumentQuotations(!selectedType || type === 'quotation');
   const { salesOrders, isLoading: areSalesOrdersLoading } = useDocumentSalesOrders(!selectedType || type === 'sales-order');

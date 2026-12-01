@@ -36,7 +36,7 @@ export async function PUT(req: NextRequest) {
   const id = account.id;
   const profile = account;
 
-  const selectedProjectId = req.nextUrl.searchParams.get('project')?.trim();
+  const selectedProjectId = req.nextUrl.searchParams.get('book')?.trim();
   let grant = selectedProjectId ? await prisma.access.findFirst({
     where: { accountId: id, projectId: selectedProjectId, status: 'active', project: { status: 'active' } },
     include: { project: true },

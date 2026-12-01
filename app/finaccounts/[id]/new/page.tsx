@@ -25,9 +25,9 @@ export default function NewFinAccountTransactionPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const accountId = params.id;
-  const projectId = searchParams.get('project')?.trim();
-  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const importHref = `/finaccounts/${encodeURIComponent(accountId)}/import${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const importHref = `/finaccounts/${encodeURIComponent(accountId)}/import${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { toast } = useToast();
   const { data: accounts, isLoading: isAccountsLoading } = useProjectBooks();
   const { data: parties } = useParties();

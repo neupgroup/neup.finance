@@ -25,8 +25,8 @@ export default function AddPartyPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const project = searchParams.get('project');
-  const projectQuery = project ? `?project=${encodeURIComponent(project)}` : '';
+  const project = searchParams.get('book');
+  const projectQuery = project ? `?book=${encodeURIComponent(project)}` : '';
 
   const [name, setName] = useState('');
   const [nameInformation, setNameInformation] = useState('');

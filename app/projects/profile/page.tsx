@@ -22,7 +22,7 @@ type ProjectProfile = {
 
 // Load project profile details for the selected project.
 async function loadProjectProfile(projectId: string): Promise<ProjectProfile> {
-  const response = await fetch(getApiPath(`/bridge/api.v1/projects?project=${encodeURIComponent(projectId)}`), { credentials: 'include' });
+  const response = await fetch(getApiPath(`/bridge/api.v1/projects?book=${encodeURIComponent(projectId)}`), { credentials: 'include' });
   if (!response.ok) throw new Error('Could not load project profile.');
   const projects = await response.json() as ProjectProfile[];
   const project = projects.find((item) => item.id === projectId);
@@ -32,7 +32,7 @@ async function loadProjectProfile(projectId: string): Promise<ProjectProfile> {
 
 // Save editable project profile fields.
 async function saveProjectProfile(projectId: string, data: Pick<ProjectProfile, 'name' | 'status'> & { details: NonNullable<ProjectProfile['details']> }): Promise<ProjectProfile> {
-  const response = await fetch(getApiPath(`/bridge/api.v1/projects?project=${encodeURIComponent(projectId)}`), {
+  const response = await fetch(getApiPath(`/bridge/api.v1/projects?book=${encodeURIComponent(projectId)}`), {
     method: 'PATCH',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
@@ -49,7 +49,7 @@ async function saveProjectProfile(projectId: string, data: Pick<ProjectProfile, 
 // Render and update the selected project's profile.
 export default function ProjectProfilePage() {
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim() ?? '';
+  const projectId = searchParams.get('book')?.trim() ?? '';
   const [profile, setProfile] = useState<ProjectProfile | null>(null);
   const [name, setName] = useState('');
   const [status, setStatus] = useState<'active' | 'inactive'>('active');

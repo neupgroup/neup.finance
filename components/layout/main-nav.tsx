@@ -48,16 +48,16 @@ export function MainNav() {
     searchParams.forEach((value, key) => {
       if (!url.searchParams.has(key)) url.searchParams.set(key, value);
     });
-    const projectId = searchParams.get('project')?.trim();
-    if (projectId) url.searchParams.set('project', projectId);
+    const projectId = searchParams.get('book')?.trim();
+    if (projectId) url.searchParams.set('book', projectId);
     return `${url.pathname}${url.search}${url.hash}`;
   };
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    const currentProjectId = new URLSearchParams(window.location.search).get('project')?.trim();
+    const currentProjectId = new URLSearchParams(window.location.search).get('book')?.trim();
     if (currentProjectId) {
       const target = new URL(event.currentTarget.href, window.location.origin);
-      target.searchParams.set('project', currentProjectId);
+      target.searchParams.set('book', currentProjectId);
       event.currentTarget.href = `${target.pathname}${target.search}${target.hash}`;
     }
     setOpenMobile(false);

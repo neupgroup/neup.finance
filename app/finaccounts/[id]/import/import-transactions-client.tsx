@@ -27,7 +27,7 @@ type ImportResult = { imported: number; transaction?: { title: string }; error?:
 
 // Build the account-specific import API path while preserving selected project context.
 function getImportApiPath(accountId: string, projectId: string | null) {
-  const query = projectId ? `?project=${encodeURIComponent(projectId)}` : '';
+  const query = projectId ? `?book=${encodeURIComponent(projectId)}` : '';
   return getApiPath(`/bridge/api.v1/books/${encodeURIComponent(accountId)}/transactions/import${query}`);
 }
 
@@ -35,7 +35,7 @@ function getImportApiPath(accountId: string, projectId: string | null) {
 export default function ImportTransactionsClient({ accountId, accountCurrency, accountHref }: ImportTransactionsClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const projectId = useSearchParams().get('project');
+  const projectId = useSearchParams().get('book');
   const { data: parties } = useParties();
   const [sourceMode, setSourceMode] = useState<'file' | 'text'>('file');
   const [file, setFile] = useState<File | null>(null);

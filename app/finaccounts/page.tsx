@@ -84,10 +84,10 @@ function AccountCardSkeleton({ className = '' }: { className?: string }) {
 export default function FinAccountsPage() {
 
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
-  const addAccountHref = `/finaccounts/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const taxesHref = `/books/taxes${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const accountDetailHref = (accountId: string) => `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const addAccountHref = `/finaccounts/add${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const taxesHref = `/books/taxes${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const accountDetailHref = (accountId: string) => `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { data: accounts, isLoading: areAccountsLoading } = useProjectBooks();
   const [currentPage, setCurrentPage] = useState(1);
 

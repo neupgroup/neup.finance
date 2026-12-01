@@ -158,10 +158,10 @@ export default function FinAccountPage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const finAccountId = params.id;
-  const projectId = searchParams.get('project')?.trim();
-  const accountsHref = `/finaccounts${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const reconcileHref = `/finaccounts/${encodeURIComponent(finAccountId)}/reconcile${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const newTransactionHref = `/finaccounts/${encodeURIComponent(finAccountId)}/new${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const accountsHref = `/finaccounts${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const reconcileHref = `/finaccounts/${encodeURIComponent(finAccountId)}/reconcile${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const newTransactionHref = `/finaccounts/${encodeURIComponent(finAccountId)}/new${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
 
   const { isUserLoading } = useUser();
   const { data: accounts, isLoading: areAccountsLoading } = useProjectBooks();
@@ -280,7 +280,7 @@ export default function FinAccountPage() {
               const activityCategory = String(details.category ?? (isOpeningBalance ? 'general' : ''));
               const recipientName = transaction.party?.name ?? (typeof details.recipient === 'string' ? details.recipient : '');
               const hasRecipient = Boolean(recipientName);
-              const transactionHref = `/finaccounts/${encodeURIComponent(finAccountId)}/${encodeURIComponent(transaction.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+              const transactionHref = `/finaccounts/${encodeURIComponent(finAccountId)}/${encodeURIComponent(transaction.id)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
 
               return (
                 <Link key={transaction.id} href={transactionHref} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

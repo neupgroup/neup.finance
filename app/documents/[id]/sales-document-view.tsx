@@ -19,10 +19,10 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const [isUpdating, setIsUpdating] = useState(false);
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const documentLabel = type === 'quotation' ? 'Quotation' : type === 'sales-order' ? 'Sales Order' : type === 'invoice' ? 'Invoice' : 'Proforma Invoice';
-  const backHref = `/documents?type=${type}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
-  const printHref = `/print/${encodeURIComponent(id)}?type=${type}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+  const backHref = `/documents?type=${type}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
+  const printHref = `/print/${encodeURIComponent(id)}?type=${type}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
   const quotationQuery = useDocumentQuotation(type === 'quotation' ? id : null);
   const salesOrderQuery = useDocumentSalesOrder(type === 'sales-order' ? id : null);
   const invoiceQuery = useDocumentInvoice(type === 'invoice' ? id : null);
@@ -58,7 +58,7 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
         toast({ name: 'app', title: `${documentLabel} canceled`, description: `${record.referenceNumber} has been canceled.` });
         window.location.reload();
       } else if (result.targetId) {
-        const targetProject = projectId ? `&project=${encodeURIComponent(projectId)}` : '';
+        const targetProject = projectId ? `&book=${encodeURIComponent(projectId)}` : '';
         router.push(`/documents/${encodeURIComponent(result.targetId)}?type=${encodeURIComponent(result.targetType ?? nextType)}${targetProject}`);
       }
     } catch (actionError) {
@@ -68,7 +68,7 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
     }
   };
 
-  const paymentHref = `/transactions/new?record=customer-payment&sourceDocumentId=${encodeURIComponent(id)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+  const paymentHref = `/transactions/new?record=customer-payment&sourceDocumentId=${encodeURIComponent(id)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
 
   return (
     <main className="mx-auto max-w-5xl space-y-5">
@@ -114,18 +114,18 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
         {typeof details.notes === 'string' && details.notes ? <section><h2 className="font-semibold">Notes</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{details.notes}</p></section> : null}
         {typeof details.terms === 'string' && details.terms ? <section><h2 className="font-semibold">Terms and Conditions</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{details.terms}</p></section> : null}
         {record.document?.events.length ? <section className="space-y-2 border-t pt-5"><h2 className="font-semibold">Document history</h2><ol className="space-y-2">{record.document.events.map((event) => <li key={event.id} className="flex items-center justify-between gap-4 text-sm"><span className="capitalize">{event.type.replaceAll('_', ' ')}</span><time className="text-muted-foreground">{new Date(event.createdAt).toLocaleString()}</time></li>)}</ol></section> : null}
-        {record.document?.sourceRelationships.length || record.document?.targetRelationships.length ? <section className="space-y-2 border-t pt-5"><h2 className="font-semibold">Related documents</h2><ul className="space-y-2">{record.document.sourceRelationships.map((relationship) => <li key={relationship.id} className="text-sm"><Link className="text-primary underline-offset-4 hover:underline" href={`/documents/${encodeURIComponent(relationship.sourceDocument.id)}?type=${encodeURIComponent(relationship.sourceDocument.type)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`}>{relationship.type.replaceAll('_', ' ')} · {relationship.sourceDocument.type.replaceAll('-', ' ')}</Link></li>)}{record.document.targetRelationships.map((relationship) => {
+        {record.document?.sourceRelationships.length || record.document?.targetRelationships.length ? <section className="space-y-2 border-t pt-5"><h2 className="font-semibold">Related documents</h2><ul className="space-y-2">{record.document.sourceRelationships.map((relationship) => <li key={relationship.id} className="text-sm"><Link className="text-primary underline-offset-4 hover:underline" href={`/documents/${encodeURIComponent(relationship.sourceDocument.id)}?type=${encodeURIComponent(relationship.sourceDocument.type)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`}>{relationship.type.replaceAll('_', ' ')} · {relationship.sourceDocument.type.replaceAll('-', ' ')}</Link></li>)}{record.document.targetRelationships.map((relationship) => {
           const paymentEvent = relationship.targetDocument.events?.find((event) => event.type === 'payment_recorded');
           const transactionId = paymentEvent?.data.transactionId;
           const href = relationship.targetDocument.type === 'customer-payment' && typeof transactionId === 'string'
-            ? `/transactions/${encodeURIComponent(transactionId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`
-            : `/documents/${encodeURIComponent(relationship.targetDocument.id)}?type=${encodeURIComponent(relationship.targetDocument.type)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+            ? `/transactions/${encodeURIComponent(transactionId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`
+            : `/documents/${encodeURIComponent(relationship.targetDocument.id)}?type=${encodeURIComponent(relationship.targetDocument.type)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
           return <li key={relationship.id} className="text-sm"><Link className="text-primary underline-offset-4 hover:underline" href={href}>{relationship.type.replaceAll('_', ' ')} · {relationship.targetDocument.type.replaceAll('-', ' ')}</Link></li>;
         })}</ul></section> : null}
       </article>
       <section className="flex flex-wrap items-center gap-3 print:hidden">
         {type === 'proforma-invoice' && !isCanceled ? (
-          <LinkButton href={`/documents/new?type=proforma-invoice&edit=${encodeURIComponent(id)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`} preIcon={<Pencil className="mr-2 h-4 w-4" />}>Edit Proforma Invoice</LinkButton>
+          <LinkButton href={`/documents/new?type=proforma-invoice&edit=${encodeURIComponent(id)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`} preIcon={<Pencil className="mr-2 h-4 w-4" />}>Edit Proforma Invoice</LinkButton>
         ) : null}
         <LinkButton href={printHref} target="_blank" preIcon={<Printer className="mr-2 h-4 w-4" />}>View {documentLabel}</LinkButton>
         {type === 'proforma-invoice' && !isFullyPaid && !isCanceled ? (

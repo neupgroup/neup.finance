@@ -11,8 +11,8 @@ export default function ReconcileTransactionsPage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const accountId = params.id;
-  const projectId = searchParams.get('project')?.trim();
-  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const accountHref = `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { data: accounts } = useProjectBooks();
   const account = accounts?.find((entry) => entry.id === accountId);
 

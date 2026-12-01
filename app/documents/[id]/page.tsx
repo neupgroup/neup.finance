@@ -15,9 +15,9 @@ export default function DocumentViewPage() {
   const searchParams = useSearchParams();
   const type = searchParams.get('type') ?? '';
   if (!params.id || !documentTypes.has(type)) notFound();
-  const project = searchParams.get('project')?.trim();
+  const project = searchParams.get('book')?.trim();
   const label = type.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-  const printHref = `/print/${encodeURIComponent(params.id)}?type=${encodeURIComponent(type)}${project ? `&project=${encodeURIComponent(project)}` : ''}`;
+  const printHref = `/print/${encodeURIComponent(params.id)}?type=${encodeURIComponent(type)}${project ? `&book=${encodeURIComponent(project)}` : ''}`;
 
   if (type === 'quotation' || type === 'sales-order' || type === 'invoice' || type === 'proforma-invoice') {
     return <SalesDocumentView id={params.id} type={type} />;

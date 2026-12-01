@@ -22,9 +22,9 @@ Renders the account party list and links each party into its detail id route.
 export default function PartyPage() {
   const searchParams = useSearchParams();
   const { data: parties, isLoading } = useParties();
-  const project = searchParams.get('project');
+  const project = searchParams.get('book');
   const addPartyHref = project
-    ? `/party/add?project=${encodeURIComponent(project)}`
+    ? `/party/add?book=${encodeURIComponent(project)}`
     : '/party/add';
   const recipients = parties ?? [];
   const stackedTotal = recipients.length > 0 ? recipients.length + 1 : 2;
@@ -127,7 +127,7 @@ export default function PartyPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <Link href={`/party/${encodeURIComponent(party.id)}${project ? `?project=${encodeURIComponent(project)}` : ''}`} className="font-semibold hover:underline">
+                          <Link href={`/party/${encodeURIComponent(party.id)}${project ? `?book=${encodeURIComponent(project)}` : ''}`} className="font-semibold hover:underline">
                             {party.name}
                           </Link>
                         </div>
@@ -148,7 +148,7 @@ export default function PartyPage() {
                       </div>
                     </div>
                     <Link
-                      href={`/party/${encodeURIComponent(party.id)}${project ? `?project=${encodeURIComponent(project)}` : ''}`}
+                      href={`/party/${encodeURIComponent(party.id)}${project ? `?book=${encodeURIComponent(project)}` : ''}`}
                       aria-label={`View ${party.name}`}
                       className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground"
                     >

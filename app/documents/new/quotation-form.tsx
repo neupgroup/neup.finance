@@ -54,7 +54,7 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const { data: parties } = useParties();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const editId = type === 'proforma-invoice' ? searchParams.get('edit') : null;
   const { proforma: editRecord, isLoading: isLoadingEdit } = useDocumentProforma(editId);
   const isQuotation = type === 'quotation';
@@ -110,7 +110,7 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
     };
   }, { subtotal: 0, discount: 0, taxable: 0, tax: 0, total: 0 }), [lines]);
   const selectedParty = parties?.find((party) => party.id === partyId);
-  const backHref = `/documents?type=${type}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+  const backHref = `/documents?type=${type}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
 
   const updateLine = (lineId: string, field: keyof Omit<QuotationLine, 'id'>, value: string) => {
     setLines((current) => current.map((line) => line.id === lineId ? { ...line, [field]: value } : line));
@@ -201,7 +201,7 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
           ? await createDocumentInvoice({ ...documentData, dueDate: expiryDate })
           : await createDocumentProforma({ ...documentData, dueDate: expiryDate });
       toast({ name: 'app', title: `${documentLabel} ${editId ? 'updated' : 'saved'}`, description: `${documentLabel} for ${selectedParty.name} has been ${editId ? 'updated' : 'saved'}.` });
-      router.push(`/documents/${saved.id}?type=${type}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`);
+      router.push(`/documents/${saved.id}?type=${type}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`);
     } catch (error) {
       console.error(`Error saving ${documentLabel.toLowerCase()}:`, error);
       toast({ name: 'app', state: 'error', title: `Could not save ${documentLabel.toLowerCase()}`, description: 'Please try again.' });

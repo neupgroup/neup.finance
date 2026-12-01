@@ -40,9 +40,9 @@ export default function NewJournalVoucherPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const { data: accounts } = useProjectChartOfAccounts(projectId);
-  const backHref = `/documents/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const backHref = `/documents/add${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(() => getLocalDateValue(new Date()));
   const [reference, setReference] = useState('');
@@ -106,7 +106,7 @@ export default function NewJournalVoucherPage() {
       });
 
       toast({ name: 'app', title: 'Journal voucher saved', description: `${title.trim()} has been added to the financial journal.` });
-      router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`);
+      router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`);
     } catch (error) {
       toast({ name: 'app', state: 'error', title: 'Could not save journal voucher', description: error instanceof Error ? error.message : 'Please try again.' });
     } finally {

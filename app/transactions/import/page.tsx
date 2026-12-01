@@ -41,8 +41,8 @@ const sampleCsvPlaceholder = [
 
 export default function ImportTransactionsPage() {
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
-  const transactionsHref = `/transactions${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const projectId = searchParams.get('book')?.trim();
+  const transactionsHref = `/transactions${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
   const { user } = useUser();
   const { toast } = useToast();
   const [format, setFormat] = useState<ImportFormat>('csv');

@@ -46,7 +46,7 @@ export function PartyEditForm({ party, projectId }: { party: SerializedParty; pr
   });
   const [paymentMethods, setPaymentMethods] = useState<EditableRow[]>(party.paymentMethods.map(({ type: rowType, value }) => ({ type: rowType, value })));
   const [isSaving, setIsSaving] = useState(false);
-  const projectQuery = projectId ? `?project=${encodeURIComponent(projectId)}` : '';
+  const projectQuery = projectId ? `?book=${encodeURIComponent(projectId)}` : '';
 
   // Update a single repeatable contact or payment method row.
   const updateRow = (rows: EditableRow[], setRows: (value: EditableRow[]) => void, index: number, field: keyof EditableRow, value: string) => {

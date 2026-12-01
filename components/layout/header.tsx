@@ -60,7 +60,7 @@ export function Header({ account }: { account: HeaderAccount | null }) {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const projectId = new URLSearchParams(window.location.search).get('project');
+    const projectId = new URLSearchParams(window.location.search).get('book');
     if (!projectId) return;
 
     const addProject = (value: string | URL) => {
@@ -68,7 +68,7 @@ export function Header({ account }: { account: HeaderAccount | null }) {
       if (url.origin !== window.location.origin || url.pathname.startsWith('/api') || url.pathname.startsWith('/_next')) {
         return value.toString();
       }
-      if (!url.searchParams.has('project')) url.searchParams.set('project', projectId);
+      if (!url.searchParams.has('book')) url.searchParams.set('book', projectId);
       return `${url.pathname}${url.search}${url.hash}`;
     };
 
@@ -88,8 +88,8 @@ export function Header({ account }: { account: HeaderAccount | null }) {
       if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
       const url = new URL(href, window.location.origin);
       if (url.origin !== window.location.origin || url.pathname.startsWith('/bridge/api.v1')) return;
-      if (!url.searchParams.has('project')) {
-        url.searchParams.set('project', projectId);
+      if (!url.searchParams.has('book')) {
+        url.searchParams.set('book', projectId);
         target.setAttribute('href', `${url.pathname}${url.search}${url.hash}`);
       }
     };
@@ -124,7 +124,7 @@ export function Header({ account }: { account: HeaderAccount | null }) {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{displayLabel}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <Link href={`/settings/appearance${searchParams.get('project') ? `?project=${encodeURIComponent(searchParams.get('project')!)}` : ''}`}>
+          <Link href={`/settings/appearance${searchParams.get('book') ? `?book=${encodeURIComponent(searchParams.get('book')!)}` : ''}`}>
             <DropdownMenuItem>
               <Settings className="mr-2 h-4 w-4"/>
               <span>Settings</span>

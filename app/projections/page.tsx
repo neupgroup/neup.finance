@@ -36,8 +36,8 @@ const ITEMS_PER_PAGE = 10;
 
 export default function ProjectionsPage() {
     const searchParams = useSearchParams();
-    const projectId = searchParams.get('project')?.trim();
-    const addProjectionHref = `/projections/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+    const projectId = searchParams.get('book')?.trim();
+    const addProjectionHref = `/projections/add${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
     const { user, isUserLoading } = useUser();
     const { toast } = useToast();
     const { data: projections, isLoading: areProjectionsLoading } = useProjections();

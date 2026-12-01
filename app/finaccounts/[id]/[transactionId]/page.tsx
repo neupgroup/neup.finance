@@ -11,12 +11,12 @@ import { useFinAccountTransactions } from '@/core/hooks/api';
 export default function FinAccountTransactionDetailPage() {
   const params = useParams<{ id: string; transactionId: string }>();
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('project')?.trim();
+  const projectId = searchParams.get('book')?.trim();
   const { data: transactions, isLoading } = useFinAccountTransactions(params.id, projectId);
   const transaction = transactions?.find((entry) => entry.id === params.transactionId);
-  const accountHref = `/finaccounts/${encodeURIComponent(params.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const amendHref = `/finaccounts/${encodeURIComponent(params.id)}/${encodeURIComponent(params.transactionId)}/ammend${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-  const makePrintHref = (type: string) => `/print/${encodeURIComponent(params.transactionId)}?source=banktransaction&id=${encodeURIComponent(params.transactionId)}&type=${type}&accountId=${encodeURIComponent(params.id)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`;
+  const accountHref = `/finaccounts/${encodeURIComponent(params.id)}${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const amendHref = `/finaccounts/${encodeURIComponent(params.id)}/${encodeURIComponent(params.transactionId)}/ammend${projectId ? `?book=${encodeURIComponent(projectId)}` : ''}`;
+  const makePrintHref = (type: string) => `/print/${encodeURIComponent(params.transactionId)}?source=banktransaction&id=${encodeURIComponent(params.transactionId)}&type=${type}&accountId=${encodeURIComponent(params.id)}${projectId ? `&book=${encodeURIComponent(projectId)}` : ''}`;
 
   if (isLoading) return <div className="p-8 text-center">Loading transaction…</div>;
   if (!transaction) return <main className="p-8 text-center"><h1 className="text-xl font-semibold">Transaction not found</h1><LinkButton href={accountHref} className="mt-4">Back to account</LinkButton></main>;

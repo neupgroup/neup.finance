@@ -69,7 +69,7 @@ export default function DocumentsPage() {
     if (!['quotation', 'sales-order', 'proforma-invoice', 'invoice'].includes(slug)) return recordHref(slug);
     const params = new URLSearchParams();
     params.set('type', slug);
-    const projectId = searchParams.get('project')?.trim();
+    const projectId = searchParams.get('book')?.trim();
     if (projectId) params.set('project', projectId);
     const query = params.toString();
     return `/documents/new${query ? `?${query}` : ''}`;
