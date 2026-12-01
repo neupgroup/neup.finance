@@ -31,7 +31,7 @@ const transactionDocumentTypes = new Set<DocumentType>([
 
 type DocumentListItem = {
   id: string;
-  title: string;
+  customerName: string;
   reference: string;
   date: string;
   status: string;
@@ -162,7 +162,7 @@ export default function SalesDocumentsPage() {
   const documentItems: DocumentListItem[] = [
     ...quotations.map((record) => ({
       id: record.id,
-      title: record.subject,
+      customerName: record.customer.name,
       reference: record.referenceNumber,
       date: record.date,
       status: record.status,
@@ -173,7 +173,7 @@ export default function SalesDocumentsPage() {
     })),
     ...salesOrders.map((record) => ({
       id: record.id,
-      title: record.subject,
+      customerName: record.customer.name,
       reference: record.referenceNumber,
       date: record.date,
       status: record.status,
@@ -184,7 +184,7 @@ export default function SalesDocumentsPage() {
     })),
     ...proformas.map((record) => ({
       id: record.id,
-      title: record.subject,
+      customerName: record.customer.name,
       reference: record.referenceNumber,
       date: record.date,
       status: record.status,
@@ -195,7 +195,7 @@ export default function SalesDocumentsPage() {
     })),
     ...invoices.map((record) => ({
       id: record.id,
-      title: record.subject,
+      customerName: record.customer.name,
       reference: record.referenceNumber,
       date: record.date,
       status: record.status,
@@ -211,7 +211,7 @@ export default function SalesDocumentsPage() {
         const label = documentTypes.find(([value]) => value === recordType)?.[1] ?? 'Document';
         return [{
         id: record.id,
-        title: record.title,
+        customerName: record.party?.name ?? record.title,
         reference: record.reference_number ?? record.referenceNumber ?? label,
         date: record.date,
         status: record.status,
@@ -294,7 +294,7 @@ export default function SalesDocumentsPage() {
                   </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-medium">{label} for {item.title}</span>
+                      <span className="truncate font-medium">{label} for {item.customerName}</span>
                       <Badge variant="outline" className={`capitalize ${getStatusBadgeClass(item.status)}`}>{formatDocumentStatus(item.status)}</Badge>
                     </span>
                     <span className="block text-sm text-muted-foreground">{item.reference} · {new Date(item.date).toLocaleDateString()}</span>

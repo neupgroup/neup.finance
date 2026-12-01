@@ -17,6 +17,11 @@ function normalizeBrandingText(value: string) {
   return value.replace(/\s+/g, ' ').trim();
 }
 
+// Resolve the issuer's tax registration label from project branding settings.
+function getIssuerTaxLabel(branding?: Record<string, unknown>) {
+  return typeof branding?.taxType === 'string' && branding.taxType.trim().toUpperCase() === 'VAT' ? 'VAT' : 'PAN';
+}
+
 // Format a value as a currency amount for the printable document.
 function formatAmount(amount: number, currency: string) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
@@ -82,7 +87,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     companyName = normalizeBrandingText(project?.name || 'Company');
     companyLogo = typeof branding?.logo === 'string' ? branding.logo : null;
     companyInfo = [
-      ...(typeof branding?.panNumber === 'string' ? [`${typeof branding.taxType === 'string' ? branding.taxType : 'PAN'}: ${branding.panNumber}`] : []),
+      ...(typeof branding?.panNumber === 'string' ? [`${getIssuerTaxLabel(branding)}: ${normalizeBrandingText(branding.panNumber)}`] : []),
       ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
       ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim()) ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')] : []),
     ];
@@ -135,14 +140,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     companyName = normalizeBrandingText(project?.name || 'Company');
     companyLogo = typeof branding?.logo === 'string' ? branding.logo : null;
     companyInfo = [
-      ...(typeof branding?.panNumber === 'string' ? [`${typeof branding.taxType === 'string' ? normalizeBrandingText(branding.taxType) : 'PAN'}: ${normalizeBrandingText(branding.panNumber)}`] : []),
+      ...(typeof branding?.panNumber === 'string' ? [`${getIssuerTaxLabel(branding)}: ${normalizeBrandingText(branding.panNumber)}`] : []),
       ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
       ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim())
         ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')]
         : []),
     ];
     const documentTitle = type.replaceAll('-', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
-    customHeaderRight = `<strong>NO. ${escapeHtml(salesRecord.referenceNumber)}</strong>`;
+    customHeaderRight = type === 'proforma-invoice'
+      ? `<strong>${escapeHtml(documentTitle)}</strong><p>Ref. ${escapeHtml(salesRecord.referenceNumber)}</p><p>${escapeHtml(salesRecord.date.toLocaleDateString())}</p>`
+      : `<strong>NO. ${escapeHtml(salesRecord.referenceNumber)}</strong>`;
     const details = salesRecord.details && typeof salesRecord.details === 'object' && !Array.isArray(salesRecord.details)
       ? salesRecord.details as Record<string, unknown>
       : {};
@@ -222,7 +229,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     customHeaderRight = `<strong>${escapeHtml(titles[type] || 'Payment Document')}</strong><p>${escapeHtml(headerDate)}</p>`;
     lines.push({ text: companyName, size: 20, bold: true, gap: 32 });
     companyInfo = [
-      ...(typeof branding?.panNumber === 'string' ? [`${typeof branding.taxType === 'string' ? normalizeBrandingText(branding.taxType) : 'PAN'}: ${normalizeBrandingText(branding.panNumber)}`] : []),
+      ...(typeof branding?.panNumber === 'string' ? [`${getIssuerTaxLabel(branding)}: ${normalizeBrandingText(branding.panNumber)}`] : []),
       ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
       ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim())
         ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')]
@@ -302,9 +309,24 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   } else if (!salesDocumentTypes.includes(type) && type !== 'customer-payment') {
     const record = await prisma.transaction.findFirst({ where: { id, projectId: access.projectId }, include: { lines: true, project: true } });
     if (!record) return NextResponse.json({ error: 'Transaction not found' }, { status: 404 });
+    const projectDetails = record.project.details && typeof record.project.details === 'object' && !Array.isArray(record.project.details)
+      ? record.project.details as Record<string, unknown>
+      : {};
+    const branding = projectDetails.branding && typeof projectDetails.branding === 'object' && !Array.isArray(projectDetails.branding)
+      ? projectDetails.branding as Record<string, unknown>
+      : undefined;
+    companyName = normalizeBrandingText(record.project.name || 'Company');
+    companyLogo = typeof branding?.logo === 'string' ? branding.logo : null;
+    companyInfo = [
+      ...(typeof branding?.panNumber === 'string' ? [`${getIssuerTaxLabel(branding)}: ${normalizeBrandingText(branding.panNumber)}`] : []),
+      ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
+      ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim())
+        ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')]
+        : []),
+    ];
     const documentTitle = type.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
     customHeaderRight = `<strong>${escapeHtml(documentTitle)}</strong><p>${escapeHtml(record.transactionDate.toLocaleDateString())}</p>`;
-    lines.push({ text: record.project.name, size: 20, bold: true, gap: 32 });
+    lines.push({ text: companyName, size: 20, bold: true, gap: 32 });
     lines.push({ text: type.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase()), size: 16, bold: true, gap: 36 });
     lines.push({ text: record.title, size: 13, bold: true });
     lines.push({ text: `Date: ${record.transactionDate.toLocaleDateString()}` });

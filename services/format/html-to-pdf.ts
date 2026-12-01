@@ -212,8 +212,11 @@ export async function createFinanceDocumentPdf(lines: PdfLine[], options: Financ
       .billed-to p { margin: 0; }
       .billed-to-label { font-weight: 700; }
       .billed-to .billed-customer { margin: 3px 0; font-weight: 400; }
+      .billed-to .proforma-customer { margin-top: 0; margin-bottom: 0; }
       .sales-document-dates { display: flex; gap: 28px; margin-top: 12px; }
       .sales-document-dates p { margin: 0; }
+      .proforma-due-date { margin-top: 0; line-height: 1.55; }
+      .proforma-due-date p { margin: 0; font-weight: 400; }
       .sales-document-details p { margin: 0 0 3px; line-height: 1.2; }
       .sales-document-details .details-break { margin-top: 14px; }
 
