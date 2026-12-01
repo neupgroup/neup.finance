@@ -44,7 +44,7 @@ model Project {
   finAccounts  FinAccount[]
   documents    Document[]
 
-  @@map("projects")
+  @@map("books")
 }
 
 model Role {
@@ -61,29 +61,29 @@ model Access {
   id          String   @id @default(uuid())
   accountId   String
   roleId      String
-  projectId   String   @db.Uuid
+  projectId   String   @map("book_id") @db.Uuid
   status      String
   permittedOn DateTime
   account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   role        Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "access_book_id_fkey")
 
-  @@unique([accountId, roleId, projectId])
+  @@unique([accountId, roleId, projectId], map: "access_accountId_roleId_book_id_key")
   @@index([accountId])
   @@index([roleId])
-  @@index([projectId])
+  @@index([projectId], map: "access_book_id_idx")
   @@map("access")
 }
 
 model Party {
   id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   accountId              String                  @map("account_id")
-  projectId              String                  @db.Uuid
+  projectId              String                  @map("book_id") @db.Uuid
   name                   String
   type                   String
   taxinfo                Json?
   account                Account                 @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project                Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project                Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "party_book_id_fkey")
   contacts               PartyContact[]
   paymentMethods         PartyPaymentMethod[]
   quotations             DocumentQuotation[]
@@ -93,7 +93,7 @@ model Party {
   finAccountTransactions FinAccountTransaction[]
 
   @@index([accountId])
-  @@index([projectId])
+  @@index([projectId], map: "party_book_id_idx")
   @@map("party")
 }
 
@@ -132,37 +132,37 @@ model AssetGroup {
   accountType         String?                 @map("account_type")
   currency            String?
   accountId           String
-  projectId           String                  @db.Uuid
+  projectId           String                  @map("book_id") @db.Uuid
   createdAt           DateTime                @default(now())
   account             Account                 @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project             Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project             Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "fin_book_book_id_fkey")
   activityStock       ActivityStock[]
   transactionLines    TransactionLine[]
   accountTransactions FinAccountTransaction[]
 
   @@index([accountId])
-  @@index([projectId])
+  @@index([projectId], map: "fin_book_book_id_idx")
   @@map("fin_book")
 }
 
 model ChartOfAccount {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  projectId String   @map("project_id") @db.Uuid
+  projectId String   @map("book_id") @db.Uuid
   code      String   @db.VarChar(10)
   name      String
   category  String
   createdAt DateTime @default(now()) @map("created_at")
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "fin_chart_of_accounts_book_id_fkey")
 
-  @@unique([projectId, code])
-  @@index([projectId, category])
+  @@unique([projectId, code], map: "fin_chart_of_accounts_book_id_code_key")
+  @@index([projectId, category], map: "fin_chart_of_accounts_book_id_category_idx")
   @@map("fin_chart_of_accounts")
 }
 
 model FinAccount {
   id                String    @id @default(uuid())
   profile_id        String
-  projectId         String    @db.Uuid
+  projectId         String    @map("book_id") @db.Uuid
   name              String
   description       String?
   type              String
@@ -172,10 +172,10 @@ model FinAccount {
   notes             String?
   opened_on         DateTime?
   created_on        DateTime  @default(now())
-  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "fin_account_book_id_fkey")
 
   @@index([profile_id])
-  @@index([projectId])
+  @@index([projectId], map: "fin_account_book_id_idx")
   @@index([status])
   @@map("fin_account")
 }
@@ -183,7 +183,7 @@ model FinAccount {
 model Transaction {
   id                String            @id @default(uuid())
   organizationId    String            @map("organization_id")
-  projectId         String            @db.Uuid
+  projectId         String            @map("book_id") @db.Uuid
   transactionTypeId String            @map("transaction_type_id")
   title             String
   description       String?
@@ -199,11 +199,11 @@ model Transaction {
   notes             Json?
   details           Json?
   organization      Account           @relation("TransactionOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
-  project           Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project           Project           @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "transaction_book_id_fkey")
   lines             TransactionLine[]
 
   @@index([organizationId])
-  @@index([projectId])
+  @@index([projectId], map: "transaction_book_id_idx")
   @@index([createdBy])
   @@index([transactionDate])
   @@map("transaction")
@@ -271,17 +271,17 @@ model Projection {
   currency    String
   date        DateTime
   userId      String
-  projectId   String               @db.Uuid
+  projectId   String               @map("book_id") @db.Uuid
   status      ProjectionStatus
   recipient   String?
   isRecurring Boolean              @default(false)
   recurrence  ProjectionRecurrence
   endsOn      DateTime?
   createdAt   DateTime             @default(now())
-  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "Projection_book_id_fkey")
 
   @@index([userId])
-  @@index([projectId])
+  @@index([projectId], map: "Projection_book_id_idx")
 }
 
 enum AccountType {
@@ -310,11 +310,11 @@ model ActivityStock {
 
 model Document {
   id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  projectId           String                 @map("project_id") @db.Uuid
+  projectId           String                 @map("book_id") @db.Uuid
   type                String                 @db.VarChar
   createdAt           DateTime               @default(now()) @map("created_at")
   updatedAt           DateTime               @default(now()) @updatedAt @map("updated_at")
-  project             Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project             Project                @relation(fields: [projectId], references: [id], onDelete: Cascade, map: "documents_book_id_fkey")
   quotation           DocumentQuotation?
   invoice             Invoice?
   proforma            Proforma?
@@ -323,7 +323,7 @@ model Document {
   targetRelationships DocumentRelationship[] @relation("DocumentRelationshipTarget")
   events              DocumentEvent[]
 
-  @@index([projectId, type])
+  @@index([projectId, type], map: "documents_book_id_type_idx")
   @@map("documents")
 }
 
