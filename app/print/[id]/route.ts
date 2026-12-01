@@ -136,6 +136,53 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   let companyInfo: string[] = [];
   let customBody: string | undefined;
   let customHeaderRight: string | undefined;
+  const salesDocumentTypes = ['quotation', 'sales-order', 'proforma-invoice', 'invoice'];
+  if (salesDocumentTypes.includes(type)) {
+    const document = await prisma.document.findFirst({
+      where: { id, projectId: access.projectId, type },
+      include: {
+        quotation: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
+        salesOrder: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
+        proforma: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
+        invoice: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
+      },
+    });
+    const salesRecord = type === 'quotation' ? document?.quotation
+      : type === 'sales-order' ? document?.salesOrder
+        : type === 'proforma-invoice' ? document?.proforma
+          : document?.invoice;
+    if (!salesRecord) return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+
+    const project = await prisma.project.findUnique({ where: { id: access.projectId }, select: { name: true, details: true } });
+    const branding = project?.details && typeof project.details === 'object' && 'branding' in project.details
+      ? (project.details as { branding?: Record<string, unknown> }).branding
+      : undefined;
+    companyName = normalizeBrandingText(project?.name || 'Company');
+    companyLogo = typeof branding?.logo === 'string' ? branding.logo : null;
+    companyInfo = [
+      ...(typeof branding?.panNumber === 'string' ? [`${typeof branding.taxType === 'string' ? normalizeBrandingText(branding.taxType) : 'PAN'}: ${normalizeBrandingText(branding.panNumber)}`] : []),
+      ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
+      ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim())
+        ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')]
+        : []),
+    ];
+    const documentTitle = type.replaceAll('-', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
+    customHeaderRight = `<strong>${escapeHtml(documentTitle)}</strong><p>${escapeHtml(salesRecord.date.toLocaleDateString())}</p><p>Reference: ${escapeHtml(salesRecord.referenceNumber)}</p>`;
+    const details = salesRecord.details && typeof salesRecord.details === 'object' && !Array.isArray(salesRecord.details)
+      ? salesRecord.details as Record<string, unknown>
+      : {};
+    const description = (value: unknown) => typeof value === 'string' ? value : '';
+    const money = (amount: number, currency: string) => formatAmount(amount, currency);
+    const currency = salesRecord.currency;
+    const deadline = 'expires' in salesRecord ? salesRecord.expires : salesRecord.dueDate;
+    customBody = `<p><strong>${escapeHtml(salesRecord.subject)}</strong></p><p>Reference: ${escapeHtml(salesRecord.referenceNumber)}</p><p>Date: ${escapeHtml(salesRecord.date.toLocaleDateString())}</p><p>${type === 'quotation' ? 'Expires' : 'Due date'}: ${escapeHtml(deadline.toLocaleDateString())}</p><p>Status: ${escapeHtml(salesRecord.status)}</p><p>Customer: ${escapeHtml(salesRecord.customer.name)}</p><table class="record-table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${salesRecord.items.map((item) => `<tr><td>${escapeHtml(item.name)}${item.description ? `<br>${escapeHtml(item.description)}` : ''}</td><td>${escapeHtml(`${item.quantity} ${item.unit}`)}</td><td>${escapeHtml(money(Number(item.rate), currency))}</td><td>${escapeHtml(money(Number(item.amount), currency))}</td></tr>`).join('')}</tbody></table><table class="record-table"><tbody><tr><th>Subtotal</th><td>${escapeHtml(money(Number(salesRecord.subtotal), currency))}</td></tr><tr><th>Discount</th><td>${escapeHtml(money(Number(salesRecord.discountAmount), currency))}</td></tr><tr><th>Tax</th><td>${escapeHtml(money(Number(salesRecord.taxTotal), currency))}</td></tr><tr><th>Total</th><td><strong>${escapeHtml(money(Number(salesRecord.total), currency))}</strong></td></tr></tbody></table>${description(details.notes) ? `<h2 class="record-section-title">Notes</h2><p>${escapeHtml(description(details.notes))}</p>` : ''}${description(details.terms) ? `<h2 class="record-section-title">Terms and Conditions</h2><p>${escapeHtml(description(details.terms))}</p>` : ''}`;
+    lines.push({ text: companyName });
+    lines.push({ text: documentTitle });
+    lines.push({ text: salesRecord.subject });
+    lines.push({ text: `Reference: ${salesRecord.referenceNumber}` });
+    lines.push({ text: `Customer: ${salesRecord.customer.name}` });
+    lines.push({ text: `Total: ${money(Number(salesRecord.total), currency)}` });
+  }
   if (bankSource) {
     const accountId = query.get('accountId');
     if (!accountId) return NextResponse.json({ error: 'Account is required' }, { status: 400 });
@@ -213,7 +260,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       lines.push({ text: 'Authorized by: ________________________________________', gap: 180 });
       lines.push({ text: 'Signature: _____________________________________________' });
     }
-  } else {
+  } else if (!salesDocumentTypes.includes(type)) {
     const record = await prisma.transaction.findFirst({ where: { id, projectId: access.projectId }, include: { lines: true, project: true } });
     if (!record) return NextResponse.json({ error: 'Transaction not found' }, { status: 404 });
     const documentTitle = type.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
