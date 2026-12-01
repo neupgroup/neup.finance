@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowUpRight, Plus, ReceiptText } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, BadgeDollarSign, ClipboardList, FileCheck2, FileMinus2, FilePlus2, FileText, HandCoins, Plus, Receipt, ReceiptText, ShoppingBag } from 'lucide-react';
 import { Badge } from '@neup/components/ui/badge';
 import { LinkButton } from '@neup/components/ui/link-button';
 import { Skeleton } from '@neup/components/ui/skeleton';
@@ -66,6 +66,50 @@ function formatDocumentAmount(amount: number, currency: string) {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
   } catch {
     return `${currency} ${amount.toFixed(2)}`;
+  }
+}
+
+// Choose a readable status badge color based on the document's current state.
+function getStatusBadgeClass(status: string) {
+  const normalizedStatus = status.toLowerCase().replaceAll('_', '-');
+  if (['cancelled', 'canceled', 'rejected', 'void', 'failed', 'error'].includes(normalizedStatus)) {
+    return 'border-red-200 bg-red-100 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200';
+  }
+  if (['draft', 'pending', 'review-required'].includes(normalizedStatus)) {
+    return 'border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200';
+  }
+  if (['paid', 'completed', 'posted'].includes(normalizedStatus)) {
+    return 'border-green-200 bg-green-100 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200';
+  }
+  if (['overdue', 'unpaid'].includes(normalizedStatus)) {
+    return 'border-orange-200 bg-orange-100 text-orange-800 dark:border-orange-900 dark:bg-orange-950 dark:text-orange-200';
+  }
+  if (['active', 'confirmed', 'converted'].includes(normalizedStatus)) {
+    return 'border-blue-200 bg-blue-100 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200';
+  }
+  return 'border-sky-200 bg-sky-100 text-sky-800 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-200';
+}
+
+// Format a saved status for consistent display across document types.
+function formatDocumentStatus(status: string) {
+  return status.replaceAll('_', ' ').replaceAll('-', ' ');
+}
+
+// Select a familiar icon that reflects the document's accounting purpose.
+function getDocumentTypeIcon(type: DocumentType) {
+  switch (type) {
+    case 'quotation': return FileText;
+    case 'sales-order': return ClipboardList;
+    case 'proforma-invoice': return FileCheck2;
+    case 'invoice': return Receipt;
+    case 'customer-payment': return ArrowDownLeft;
+    case 'supplier-payment': return HandCoins;
+    case 'credit-note': return FileMinus2;
+    case 'debit-note': return FilePlus2;
+    case 'purchase-order': return ClipboardList;
+    case 'purchase-bill': return ReceiptText;
+    case 'purchase': return ShoppingBag;
+    default: return BadgeDollarSign;
   }
 }
 
@@ -205,7 +249,6 @@ export default function SalesDocumentsPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold tracking-tight">Documents</h1>
-              <Badge variant="outline">{selectedType ? 'Documents' : 'All stages'}</Badge>
             </div>
             <p className="text-muted-foreground">Track sales and purchase documents, payments, and their current status in one place.</p>
           </div>
@@ -241,16 +284,18 @@ export default function SalesDocumentsPage() {
           {displayedItems.map((item) => {
             const label = documentTypes.find(([value]) => value === item.type)?.[1] ?? 'Document';
             const detailsHref = withProject(item.href, projectId);
+            const DocumentTypeIcon = getDocumentTypeIcon(item.type);
 
             return (
               <Link key={`${item.type}-${item.id}`} href={detailsHref} className="flex items-center justify-between gap-4 bg-card p-4 transition-colors hover:bg-muted/50">
                 <span className="flex min-w-0 items-center gap-3">
-                  <ReceiptText className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <DocumentTypeIcon className="h-5 w-5 text-muted-foreground" />
+                  </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-medium">{item.title}</span>
-                      <Badge variant="outline">{label}</Badge>
-                      <Badge variant="secondary" className="capitalize">{String(item.status).replaceAll('_', ' ')}</Badge>
+                      <span className="truncate font-medium">{label} for {item.title}</span>
+                      <Badge variant="outline" className={`capitalize ${getStatusBadgeClass(item.status)}`}>{formatDocumentStatus(item.status)}</Badge>
                     </span>
                     <span className="block text-sm text-muted-foreground">{item.reference} · {new Date(item.date).toLocaleDateString()}</span>
                   </span>
