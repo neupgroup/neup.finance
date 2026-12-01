@@ -192,6 +192,15 @@ exports.Prisma.AssetGroupScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ChartOfAccountScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  code: 'code',
+  name: 'name',
+  category: 'category',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.FinAccountScalarFieldEnum = {
   id: 'id',
   profile_id: 'profile_id',
@@ -599,6 +608,7 @@ exports.Prisma.ModelName = {
   PartyContact: 'PartyContact',
   PartyPaymentMethod: 'PartyPaymentMethod',
   AssetGroup: 'AssetGroup',
+  ChartOfAccount: 'ChartOfAccount',
   FinAccount: 'FinAccount',
   Transaction: 'Transaction',
   TransactionLine: 'TransactionLine',

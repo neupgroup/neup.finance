@@ -69,6 +69,14 @@ export type FinBook = {
   projectId: string;
 };
 
+export type ChartOfAccountOption = {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  label: string;
+};
+
 export type FinAccountTransaction = {
   id: string;
   title: string;
@@ -119,6 +127,11 @@ export function useTransactionsList(limit?: number, assetGroupId?: string) {
 export function useProjectBooks(projectId?: string) {
   const endpoint = `/bridge/api.v1/books${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
   return useQuery<FinBook[]>(endpoint);
+}
+
+export function useProjectChartOfAccounts(projectId?: string) {
+  const endpoint = `/bridge/api.v1/chart-of-accounts${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  return useQuery<ChartOfAccountOption[]>(endpoint);
 }
 
 export function useFinAccountTransactions(accountId?: string, projectId?: string) {

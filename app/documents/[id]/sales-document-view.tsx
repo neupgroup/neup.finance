@@ -44,6 +44,7 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
   const deadline = 'dueDate' in record ? record.dueDate : record.expires;
   const isCanceled = ['canceled', 'cancelled'].includes(record.status.toLowerCase());
   const hasPayment = Boolean(record.document?.targetRelationships.some((relationship) => relationship.targetDocument.type === 'customer-payment'));
+  const isFullyPaid = record.status.toLowerCase() === 'paid';
   const nextLabel = type === 'quotation' ? 'Convert to Sales Order' : type === 'sales-order' ? 'Convert to Proforma Invoice' : 'Generate Invoice';
   const nextType = type === 'quotation' ? 'sales-order' : type === 'sales-order' ? 'proforma-invoice' : 'invoice';
 
@@ -127,10 +128,10 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
           <LinkButton href={`/documents/new?type=proforma-invoice&edit=${encodeURIComponent(id)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`} preIcon={<Pencil className="mr-2 h-4 w-4" />}>Edit Proforma Invoice</LinkButton>
         ) : null}
         <LinkButton href={printHref} target="_blank" preIcon={<Printer className="mr-2 h-4 w-4" />}>View {documentLabel}</LinkButton>
-        {type === 'proforma-invoice' && !hasPayment && !isCanceled ? (
+        {type === 'proforma-invoice' && !isFullyPaid && !isCanceled ? (
           <LinkButton href={paymentHref} preIcon={<ArrowRight className="mr-2 h-4 w-4" />}>Record Customer Payment</LinkButton>
         ) : null}
-        {type === 'proforma-invoice' && hasPayment && !isCanceled ? (
+        {type === 'proforma-invoice' && hasPayment && isFullyPaid && !isCanceled ? (
           <Button htmlType="button" onClick={() => runLifecycleAction('generate-invoice')} disabled={isUpdating}>
             {isUpdating ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <ArrowRight className="mr-2 h-4 w-4" />}
             Generate Invoice

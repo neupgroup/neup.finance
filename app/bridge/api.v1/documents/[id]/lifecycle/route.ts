@@ -66,31 +66,47 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (source.type !== 'proforma-invoice' || !source.proforma || !body?.transactionId) {
       return fail('invalid_payment_stage', 'A customer payment can only be recorded against a proforma invoice.', 400);
     }
-    const existingPayment = source.targetRelationships.find((relationship) => relationship.targetDocument.type === 'customer-payment');
-    if (existingPayment) return fail('payment_already_recorded', 'A customer payment is already linked to this proforma invoice.', 409);
+    const priorPaymentTransactionIds = source.targetRelationships
+      .filter((relationship) => relationship.targetDocument.type === 'customer-payment')
+      .flatMap((relationship) => relationship.targetDocument.events
+        .filter((event) => event.type === 'payment_recorded' && event.data && typeof event.data === 'object' && 'transactionId' in event.data)
+        .map((event) => String((event.data as Record<string, unknown>).transactionId)));
 
     const paymentTransaction = await prisma.transaction.findFirst({
       where: { id: body.transactionId, projectId: access.projectId },
-      select: { id: true, status: true, transactionTypeId: true, currency: true, details: true, transactionDate: true },
+      select: { id: true, status: true, transactionTypeId: true, currency: true, details: true, transactionDate: true, finalAmount: true },
     });
     const paymentDetails = paymentTransaction?.details && typeof paymentTransaction.details === 'object' && !Array.isArray(paymentTransaction.details)
       ? paymentTransaction.details as Record<string, unknown>
       : {};
-    if (!paymentTransaction || paymentTransaction.status !== 'paid' || paymentTransaction.transactionTypeId !== 'income' || paymentDetails.category !== 'receivable' || Number(paymentDetails.total_paid ?? 0) < Number(source.proforma.total) || paymentDetails.partyId !== source.proforma.customerId || paymentTransaction.currency !== source.proforma.currency) {
-      return fail('invalid_customer_payment', 'Select a fully paid customer payment for this proforma customer and currency.', 400);
+    if (!paymentTransaction || paymentTransaction.status !== 'paid' || paymentTransaction.transactionTypeId !== 'income' || paymentDetails.category !== 'receivable' || Number(paymentDetails.total_paid ?? paymentTransaction.finalAmount) <= 0 || paymentDetails.partyId !== source.proforma.customerId || paymentTransaction.currency !== source.proforma.currency) {
+      return fail('invalid_customer_payment', 'Select a received payment for this proforma customer and currency.', 400);
     }
+    if (priorPaymentTransactionIds.includes(paymentTransaction.id)) return fail('payment_already_linked', 'This payment is already linked to the proforma invoice.', 409);
+    const priorPayments = priorPaymentTransactionIds.length
+      ? await prisma.transaction.findMany({ where: { id: { in: priorPaymentTransactionIds }, projectId: access.projectId }, select: { finalAmount: true, details: true } })
+      : [];
+    const alreadyPaid = priorPayments.reduce((total, payment) => {
+      const details = payment.details && typeof payment.details === 'object' && !Array.isArray(payment.details) ? payment.details as Record<string, unknown> : {};
+      return total + Number(details.total_paid ?? payment.finalAmount);
+    }, 0);
+    const paymentAmount = Number(paymentDetails.total_paid ?? paymentTransaction.finalAmount);
+    const nextPaid = alreadyPaid + paymentAmount;
+    const outstanding = Math.max(Number(source.proforma.total) - alreadyPaid, 0);
+    if (paymentAmount > outstanding + 0.005) return fail('payment_exceeds_balance', `Payment exceeds the remaining balance of ${source.proforma.currency} ${outstanding.toFixed(2)}.`, 400);
+    const nextStatus = nextPaid + 0.005 >= Number(source.proforma.total) ? 'paid' : 'partially_paid';
 
     const paymentDocument = await prisma.$transaction(async (tx) => {
       const document = await tx.document.create({ data: { projectId: access.projectId, type: 'customer-payment' } });
-      await tx.proforma.update({ where: { id }, data: { status: 'paid' } });
+      await tx.proforma.update({ where: { id }, data: { status: nextStatus } });
       await tx.documentRelationship.create({
         data: { sourceDocumentId: id, targetDocumentId: document.id, type: 'payment_received', createdBy: access.accountId },
       });
       await tx.documentEvent.create({
-        data: { documentId: document.id, type: 'payment_recorded', performedBy: access.accountId, data: { transactionId: paymentTransaction.id, proformaId: id } },
+        data: { documentId: document.id, type: 'payment_recorded', performedBy: access.accountId, data: { transactionId: paymentTransaction.id, proformaId: id, amount: paymentAmount, incomeType: paymentDetails.incomeType === 'service' ? 'service' : 'goods' } },
       });
       await tx.documentEvent.create({
-        data: { documentId: id, type: 'payment_recorded', performedBy: access.accountId, data: { paymentDocumentId: document.id, transactionId: paymentTransaction.id } },
+        data: { documentId: id, type: 'payment_recorded', performedBy: access.accountId, data: { paymentDocumentId: document.id, transactionId: paymentTransaction.id, amount: paymentAmount, status: nextStatus } },
       });
       return document;
     });
@@ -107,12 +123,18 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     return fail('invalid_invoice_stage', 'Only a proforma invoice can generate its final invoice.', 400);
   }
 
-  const paymentRelationship = source.targetRelationships.find((relationship) => relationship.targetDocument.type === 'customer-payment');
-  if (action === 'generate-invoice' && !paymentRelationship) {
-    return fail('payment_required', 'Record a customer payment before generating the invoice.', 409);
+  const paymentRelationships = source.targetRelationships.filter((relationship) => relationship.targetDocument.type === 'customer-payment');
+  if (action === 'generate-invoice' && (!paymentRelationships.length || sourceRecord.status.toLowerCase() !== 'paid')) {
+    return fail('payment_required', 'Record full payment before generating the invoice.', 409);
   }
 
   const targetType = action === 'generate-invoice' ? 'invoice' : source.type === 'quotation' ? 'sales-order' : 'proforma-invoice';
+  const incomeType = source.targetRelationships
+    .filter((relationship) => relationship.targetDocument.type === 'customer-payment')
+    .flatMap((relationship) => relationship.targetDocument.events)
+    .filter((event) => event.type === 'payment_recorded' && event.data && typeof event.data === 'object')
+    .map((event) => (event.data as Record<string, unknown>).incomeType)
+    .find((value) => value === 'service') === 'service' ? 'service' : 'goods';
   const target = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${access.projectId}))`;
     const counterSource = targetType === 'sales-order'
@@ -173,23 +195,23 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         data: {
           organizationId: access.accountId,
           projectId: access.projectId,
-          transactionTypeId: 'sale',
-          title: `Sales income · ${referenceNumber}`,
+          transactionTypeId: incomeType === 'service' ? 'income' : 'sale',
+          title: `${incomeType === 'service' ? 'Service' : 'Sales'} income · ${referenceNumber}`,
           transactionDate: new Date(),
           status: 'paid',
           referenceNumber,
           currency: sourceRecord.currency,
           finalAmount: sourceRecord.total,
           createdBy: access.accountId,
-          details: { entryKind: 'invoice_revenue', category: 'sales', partyId: sourceRecord.customerId, total_paid: Number(sourceRecord.total), balance_due: 0, reference_document: targetDocument.id },
+          details: { entryKind: 'invoice_revenue', category: incomeType === 'service' ? 'service' : 'sales', documentType: incomeType === 'service' ? 'service-income' : 'sales-income', incomeType, partyId: sourceRecord.customerId, total_paid: Number(sourceRecord.total), balance_due: 0, reference_document: targetDocument.id },
         },
       });
       salesIncomeTransactionId = saleTransaction.id;
       await tx.transactionLine.create({
         data: {
           transactionId: saleTransaction.id,
-          title: `Sales income · ${referenceNumber}`,
-          lineTypeId: 'sales',
+          title: `${incomeType === 'service' ? 'Service' : 'Sales'} income · ${referenceNumber}`,
+          lineTypeId: incomeType === 'service' ? 'service' : 'sales',
           referenceType: 'document',
           referenceId: targetDocument.id,
           currency: sourceRecord.currency,
@@ -206,9 +228,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     await tx.documentRelationship.create({
       data: { sourceDocumentId: id, targetDocumentId: targetDocument.id, type: 'converted_to', createdBy: access.accountId },
     });
-    if (action === 'generate-invoice' && paymentRelationship) {
-      await tx.documentRelationship.create({
-        data: { sourceDocumentId: targetDocument.id, targetDocumentId: paymentRelationship.targetDocument.id, type: 'settled_by', createdBy: access.accountId },
+    if (action === 'generate-invoice' && paymentRelationships.length) {
+      await tx.documentRelationship.createMany({
+        data: paymentRelationships.map((relationship) => ({
+          sourceDocumentId: targetDocument.id,
+          targetDocumentId: relationship.targetDocument.id,
+          type: 'settled_by',
+          createdBy: access.accountId,
+        })),
       });
     }
     const eventType = action === 'generate-invoice' ? 'invoice_generated' : 'converted_to';

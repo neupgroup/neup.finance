@@ -6,31 +6,31 @@ const chartGroups = [
     name: 'Assets',
     description: 'What the business owns or is owed.',
     icon: Wallet,
-    accounts: ['Cash Account', 'Bank Account', 'Accounts Receivable', 'Inventory Account', 'Equipment Account'],
+    accounts: ['1100 · Cash Account', '1200 · Accounts Receivable', '1300 · Inventory', '1500 · Fixed Assets'],
   },
   {
     name: 'Liabilities',
     description: 'What the business owes.',
     icon: Landmark,
-    accounts: ['Accounts Payable', 'Salary Payable', 'Tax Payable', 'Loan Payable'],
+    accounts: ['2100 · Accounts Payable', '2200 · Loans Payable', '2300 · VAT Payable', '2600 · Customer Advances'],
   },
   {
     name: 'Equity',
     description: 'The owners’ interest in the business.',
     icon: Scale,
-    accounts: ['Share Capital', 'Retained Earnings'],
+    accounts: ['3100 · Share Capital', '3300 · Retained Earnings'],
   },
   {
-    name: 'Income',
+    name: 'Revenue',
     description: 'Revenue earned by the business.',
     icon: ArrowUpFromLine,
-    accounts: ['Sales Revenue', 'Service Revenue'],
+    accounts: ['4100 · Sales Revenue', '4200 · Service Revenue'],
   },
   {
     name: 'Expenses',
     description: 'Costs incurred to operate the business.',
     icon: ArrowDownToLine,
-    accounts: ['Salary Expense', 'Rent Expense', 'Marketing Expense'],
+    accounts: ['5200 · Salary Expenses', '5300 · Rent Expenses', '5400 · Marketing Expenses', '5700 · Bank Charges'],
   },
 ] as const;
 

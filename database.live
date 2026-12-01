@@ -14,6 +14,16 @@ Fields:
 > details: JSONB, nullable;
 > createdOn: timestamp, default: current timestamp;
 
+Table: fin_chart_of_accounts, Model: ChartOfAccount
+Fields:
+> id: UUID, primary key, default: gen_random_uuid();
+> project_id: UUID, references projects.id, on delete cascade;
+> code: string;
+> name: string;
+> category: string;
+> created_at: timestamp, default: current timestamp;
+> unique: (project_id, code);
+
 Table: roles, Model: Role
 Fields:
 > id: string, UUID, primary key;

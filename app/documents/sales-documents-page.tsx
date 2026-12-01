@@ -13,6 +13,8 @@ const documentTypes = [
   ['sales-order', 'Sales Order'],
   ['proforma-invoice', 'Proforma Invoice'],
   ['customer-payment', 'Customer Payment'],
+  ['sales-income', 'Sales Income'],
+  ['service-income', 'Service Income'],
   ['invoice', 'Invoice'],
   ['credit-note', 'Credit Note'],
   ['purchase-order', 'Purchase Order'],
@@ -26,7 +28,7 @@ type DocumentType = (typeof documentTypes)[number][0];
 
 const salesDocumentTypes = new Set<DocumentType>(['quotation', 'sales-order', 'proforma-invoice', 'invoice']);
 const transactionDocumentTypes = new Set<DocumentType>([
-  'customer-payment', 'credit-note', 'purchase-order', 'purchase-bill', 'supplier-payment', 'debit-note', 'purchase',
+  'customer-payment', 'sales-income', 'service-income', 'credit-note', 'purchase-order', 'purchase-bill', 'supplier-payment', 'debit-note', 'purchase',
 ]);
 
 type DocumentListItem = {
@@ -103,6 +105,8 @@ function getDocumentTypeIcon(type: DocumentType) {
     case 'proforma-invoice': return FileCheck2;
     case 'invoice': return Receipt;
     case 'customer-payment': return ArrowDownLeft;
+    case 'sales-income': return BadgeDollarSign;
+    case 'service-income': return HandCoins;
     case 'supplier-payment': return HandCoins;
     case 'credit-note': return FileMinus2;
     case 'debit-note': return FilePlus2;
@@ -238,6 +242,8 @@ export default function SalesDocumentsPage() {
       ? withProject(`/documents/new?type=${encodeURIComponent(selectedType[0])}`, projectId)
       : selectedType[0] === 'purchase'
         ? withProject('/documents/add', projectId)
+        : selectedType[0] === 'sales-income' || selectedType[0] === 'service-income'
+          ? withProject(`/documents/new?type=${encodeURIComponent(selectedType[0])}`, projectId)
         : withProject(`/transactions/new?record=${encodeURIComponent(selectedType[0])}`, projectId)
     : withProject('/documents/new?type=invoice', projectId);
   const newLabel = selectedType ? selectedType[0] === 'purchase' ? 'Add a document' : `New ${selectedType[1]}` : 'New Invoice';

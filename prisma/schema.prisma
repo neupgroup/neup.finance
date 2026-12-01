@@ -38,6 +38,7 @@ model Project {
   accesses     Access[]
   parties      Party[]
   books        AssetGroup[]
+  chartOfAccounts ChartOfAccount[]
   transactions Transaction[]
   projections  Projection[]
   finAccounts  FinAccount[]
@@ -142,6 +143,20 @@ model AssetGroup {
   @@index([accountId])
   @@index([projectId])
   @@map("fin_book")
+}
+
+model ChartOfAccount {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  code      String   @db.VarChar(10)
+  name      String
+  category  String
+  createdAt DateTime @default(now()) @map("created_at")
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, code])
+  @@index([projectId, category])
+  @@map("fin_chart_of_accounts")
 }
 
 model FinAccount {

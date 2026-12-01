@@ -54,6 +54,8 @@ const recordTypeDetails: Record<string, { label: string; direction: TransactionD
   'proforma-invoice': { label: 'Proforma Invoice', direction: 'incoming', category: 'sales', status: 'unpaid' },
   invoice: { label: 'Invoice', direction: 'incoming', category: 'sales', status: 'unpaid' },
   'customer-payment': { label: 'Customer Payment', direction: 'incoming', category: 'receivable', status: 'paid' },
+  'sales-income': { label: 'Sales Income', direction: 'incoming', category: 'sales', status: 'paid' },
+  'service-income': { label: 'Service Income', direction: 'incoming', category: 'general', status: 'paid' },
   'credit-note': { label: 'Credit Note', direction: 'outgoing', category: 'sales', status: 'unpaid' },
   'purchase-order': { label: 'Purchase Order', direction: 'outgoing', category: 'purchase', status: 'unpaid' },
   'purchase-bill': { label: 'Purchase Bill', direction: 'outgoing', category: 'purchase', status: 'unpaid' },
@@ -66,7 +68,7 @@ const recordTypeDetails: Record<string, { label: string; direction: TransactionD
 };
 
 const salesDocumentTypes = new Set([
-  'quotation', 'sales-order', 'proforma-invoice', 'invoice', 'customer-payment', 'credit-note',
+  'quotation', 'sales-order', 'proforma-invoice', 'invoice', 'credit-note',
 ]);
 
 const baseTransactionSubblock: TransactionSubblock = {
@@ -141,6 +143,8 @@ export default function AddTransactionPage() {
   const recordDetails = recordTypeDetails[recordType];
   const isSalesDocument = salesDocumentTypes.has(recordType);
   const isProformaInvoice = recordType === 'proforma-invoice';
+  const isProformaPayment = recordType === 'customer-payment' && Boolean(sourceDocumentId);
+  const isIncomeRecord = recordType === 'sales-income' || recordType === 'service-income';
   const projectId = searchParams.get('project')?.trim();
   const backHref = recordType === 'customer-payment' && sourceDocumentId
     ? `/documents/${encodeURIComponent(sourceDocumentId)}?type=proforma-invoice${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
@@ -173,6 +177,8 @@ export default function AddTransactionPage() {
   const [accountId, setAccountId] = useState('');
   const [partyId, setPartyId] = useState('');
   const [amountPaid, setAmountPaid] = useState<number | ''>('');
+  const [paymentMode, setPaymentMode] = useState<'full' | 'partial'>('full');
+  const [incomeKind, setIncomeKind] = useState<'goods' | 'service'>('goods');
   const [dueOn, setDueOn] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -182,7 +188,7 @@ export default function AddTransactionPage() {
   const [subblockForm, setSubblockForm] = useState<TransactionSubblockForm>(emptyTransactionSubblockForm);
   const accountOptions = useMemo(
     () => (accounts ?? []).map((account) => ({
-      value: account.name,
+      value: account.id,
       label: `${account.name} (${account.type})`,
     })),
     [accounts]
@@ -271,7 +277,13 @@ export default function AddTransactionPage() {
       setPartyId(paymentProforma.customer.id);
       setTotalAmountCurrency(paymentProforma.currency);
       setTotalAmount(Number(paymentProforma.total));
+      setAmountPaid(Number(paymentProforma.total));
+      setStatus('paid');
       setDescription(`Payment for ${paymentProforma.subject}`);
+      const priorIncomeType = paymentProforma.document?.targetRelationships
+        .flatMap((relationship) => relationship.targetDocument.events ?? [])
+        .find((event) => event.type === 'payment_recorded' && (event.data?.incomeType === 'service' || event.data?.incomeType === 'goods'))?.data.incomeType;
+      if (priorIncomeType === 'service' || priorIncomeType === 'goods') setIncomeKind(priorIncomeType);
     }, [paymentProforma]);
 
     useEffect(() => {
@@ -305,8 +317,8 @@ export default function AddTransactionPage() {
 
     if (!title.trim()) nextErrors.title = 'Title is required.';
     if (!date) nextErrors.date = 'Date is required.';
-    if (!isSalesDocument && !direction) nextErrors.direction = 'Direction is required.';
-    if (!isSalesDocument && !category) nextErrors.category = 'Category is required.';
+    if (!isSalesDocument && !isIncomeRecord && !direction) nextErrors.direction = 'Direction is required.';
+    if (!isSalesDocument && !isIncomeRecord && !category) nextErrors.category = 'Category is required.';
     if (!totalAmountCurrency) nextErrors.currency = 'Currency is required. Type a country name and press space to select it.';
     if (!isSalesDocument && (totalAmount === '' || Number.isNaN(totalAmount))) nextErrors.totalAmount = 'Amount is required.';
     if (!isProformaInvoice && !status) nextErrors.status = 'Status is required.';
@@ -321,6 +333,10 @@ export default function AddTransactionPage() {
       } else if (amountPaid > resolvedTransactionTotal) {
         nextErrors.amountPaid = 'Amount paid cannot exceed the total amount.';
       }
+    }
+
+    if (isProformaPayment && paymentMode === 'partial' && (amountPaid === '' || Number(amountPaid) <= 0 || Number(amountPaid) >= resolvedTransactionTotal)) {
+      nextErrors.amountPaid = 'Enter a partial payment greater than zero and less than the proforma total.';
     }
 
     return nextErrors;
@@ -366,6 +382,7 @@ export default function AddTransactionPage() {
       return;
     }
     const selectedParty = parties?.find((item) => item.id === partyId);
+    const selectedAccount = accounts?.find((item) => item.id === accountId);
     const transactionType: TransactionType = direction === 'incoming' ? 'income' : 'expense';
     const resolvedDirection = direction as TransactionDirection;
 
@@ -376,6 +393,9 @@ export default function AddTransactionPage() {
     } else if (status === 'partially_paid') {
         finalAmountPaid = typeof amountPaid === 'number' ? amountPaid : 0;
     }
+    const recordedAmount = isProformaPayment
+      ? paymentMode === 'full' ? resolvedTransactionTotal : Number(amountPaid) || 0
+      : finalAmountPaid || resolvedTransactionTotal;
 
     try {
         const newTransaction = {
@@ -383,27 +403,31 @@ export default function AddTransactionPage() {
             description,
             accountId: accountId,
             partyId: partyId || undefined,
-            category: category as TransactionCategory,
+            category: (recordType === 'sales-income' ? 'sales' : recordType === 'service-income' ? 'service' : category) as TransactionCategory,
             transaction_type: transactionType,
-            total_amount: resolvedTransactionTotal,
-            total_paid: finalAmountPaid,
-            balance_due: balanceDue,
-            status: status as TransactionStatus,
+            total_amount: isProformaPayment ? recordedAmount : resolvedTransactionTotal,
+            total_paid: isProformaPayment ? recordedAmount : finalAmountPaid,
+            balance_due: isProformaPayment ? 0 : balanceDue,
+            status: (isProformaPayment ? 'paid' : status) as TransactionStatus,
             date,
             currency: totalAmountCurrency,
             recipient: selectedParty?.name,
             due_on: dueOn || undefined,
-            details: recordType ? { documentType: recordType } : undefined,
+            details: recordType ? {
+              documentType: recordType,
+              ...(isIncomeRecord ? { incomeType: recordType === 'sales-income' ? 'goods' : 'service' } : {}),
+              ...(isProformaPayment ? { proformaId: sourceDocumentId, incomeType: incomeKind } : {}),
+            } : undefined,
             userId: user.uid,
         };
         const monetarySubblocks = transactionSubblockRows.filter(isPersistableTransactionSubblock);
         const legacyFallbackLine = {
           title,
-          line_type_id: (category as string) || transactionType,
+          line_type_id: recordType === 'sales-income' ? 'sales' : recordType === 'service-income' ? 'service' : (category as string) || transactionType,
           currency: totalAmountCurrency,
-          base_amount: direction === 'incoming' ? resolvedTransactionTotal : -resolvedTransactionTotal,
-          fin_account: accountId || selectedParty?.name || 'Transaction',
-          fin_book: undefined,
+          base_amount: direction === 'incoming' ? recordedAmount : -recordedAmount,
+          fin_account: selectedAccount?.name || selectedParty?.name || 'Transaction',
+          fin_book: accountId || undefined,
           reference_type: partyId ? 'party' : undefined,
           reference_id: partyId || undefined,
         };
@@ -424,9 +448,10 @@ export default function AddTransactionPage() {
                   description: describeTransactionSubblock(subblock),
                   line_type_id: getTransactionLineCategory(subblock, resolvedDirection),
                   currency: totalAmountCurrency,
-                  base_amount: baseAmount,
+                  base_amount: isProformaPayment ? recordedAmount : baseAmount,
                   sort_order: index,
-                  fin_account: accountId || selectedParty?.name || 'Transaction subblocks',
+                  fin_book: accountId || undefined,
+                  fin_account: selectedAccount?.name || selectedParty?.name || 'Transaction subblocks',
                   reference_type: partyId ? 'party' : undefined,
                   reference_id: partyId || undefined,
                 };
@@ -626,6 +651,37 @@ export default function AddTransactionPage() {
                 </div>
               ) : null}
             </div>
+            {isProformaPayment ? (
+              <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="payment-mode">Payment amount</Label>
+                  <Select value={paymentMode} onValueChange={(value) => {
+                    setPaymentMode(value as 'full' | 'partial');
+                    if (value === 'partial') setAmountPaid('');
+                  }}>
+                    <SelectTrigger id="payment-mode"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="full">Full payment · {paymentProforma?.currency} {Number(paymentProforma?.total ?? 0).toFixed(2)}</SelectItem>
+                      <SelectItem value="partial">Partial payment</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="income-kind">Sale type</Label>
+                  <Select value={incomeKind} onValueChange={(value) => setIncomeKind(value as 'goods' | 'service')}>
+                    <SelectTrigger id="income-kind"><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="goods">Goods sold · Sales income</SelectItem><SelectItem value="service">Service provided · Service income</SelectItem></SelectContent>
+                  </Select>
+                </div>
+                {paymentMode === 'partial' ? (
+                  <div ref={setFieldErrorRef('amountPaid')} className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="proforma-payment-amount">Amount received ({paymentProforma?.currency})</Label>
+                    <Input id="proforma-payment-amount" type="number" min="0.01" step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value === '' ? '' : Number(event.target.value))} aria-invalid={Boolean(errors.amountPaid)} />
+                    {errors.amountPaid ? <p className="text-sm font-medium text-destructive">{errors.amountPaid}</p> : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div ref={setFieldErrorRef('date')} className="space-y-2">
               <Label htmlFor="date">Date</Label>
               <DateChoiceInput
@@ -638,7 +694,7 @@ export default function AddTransactionPage() {
               />
               {errors.date ? <p className="text-sm font-medium text-destructive">{errors.date}</p> : null}
             </div>
-            {!isSalesDocument ? <>
+            {!isSalesDocument && !isIncomeRecord && recordType !== 'customer-payment' ? <>
             <div ref={(node) => {
               setFieldErrorRef('direction')(node);
               directionFieldRef.current = node;
@@ -715,7 +771,7 @@ export default function AddTransactionPage() {
                 id="amount"
                 currency={totalAmountCurrency}
                 amount={totalAmount}
-                amountHidden={isSalesDocument}
+                amountHidden={isSalesDocument || isProformaPayment}
                 onCurrencyChange={(value) => {
                   setTotalAmountCurrency(value);
                   clearError('currency');
@@ -915,7 +971,7 @@ export default function AddTransactionPage() {
                 </div>
               </div>
             </div>
-            {!isProformaInvoice ? <div ref={setFieldErrorRef('status')} className="space-y-2">
+            {!isProformaInvoice && !isProformaPayment ? <div ref={setFieldErrorRef('status')} className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Combobox
                 options={transactionStatusOptions}
@@ -953,7 +1009,7 @@ export default function AddTransactionPage() {
               </div>
             )}
 
-            {status === 'partially_paid' && (
+            {status === 'partially_paid' && !isProformaPayment && (
               <div ref={setFieldErrorRef('amountPaid')} className="space-y-2">
                 <Label htmlFor="amount_paid">Amount paid</Label>
                 <CurrencyAmountInput

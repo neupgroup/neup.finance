@@ -11,12 +11,12 @@ import { Label } from '@neup/components/ui/label';
 import { Textarea } from '@neup/components/ui/textarea';
 import { Combobox } from '@/components/ui/combobox';
 import { useToast } from '@neup/core/hooks/useToast';
-import { createTransaction, useProjectBooks } from '@/core/hooks/api';
+import { createTransaction, useProjectChartOfAccounts } from '@/core/hooks/api';
 import { currencyOptions } from '@/core/lib/ledger';
 
 type JournalVoucherLine = {
   id: string;
-  bookId: string;
+  accountId: string;
   description: string;
   debit: string;
   credit: string;
@@ -32,7 +32,7 @@ function getLocalDateValue(date: Date) {
 
 // Create an empty debit or credit row for the voucher editor.
 function createJournalVoucherLine(): JournalVoucherLine {
-  return { id: crypto.randomUUID(), bookId: '', description: '', debit: '', credit: '' };
+  return { id: crypto.randomUUID(), accountId: '', description: '', debit: '', credit: '' };
 }
 
 // Enter and save a balanced journal voucher independently from transaction entry.
@@ -40,8 +40,8 @@ export default function NewJournalVoucherPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const { data: books } = useProjectBooks();
   const projectId = searchParams.get('project')?.trim();
+  const { data: accounts } = useProjectChartOfAccounts(projectId);
   const backHref = `/documents/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(() => getLocalDateValue(new Date()));
@@ -50,11 +50,11 @@ export default function NewJournalVoucherPage() {
   const [currency, setCurrency] = useState('NPR');
   const [lines, setLines] = useState<JournalVoucherLine[]>([createJournalVoucherLine(), createJournalVoucherLine()]);
   const [isSaving, setIsSaving] = useState(false);
-  const accountOptions = useMemo(() => (books ?? []).map((book) => ({ value: book.id, label: book.name })), [books]);
+  const accountOptions = useMemo(() => (accounts ?? []).map((account) => ({ value: account.id, label: account.label })), [accounts]);
   const totalDebit = lines.reduce((total, line) => total + (Number(line.debit) || 0), 0);
   const totalCredit = lines.reduce((total, line) => total + (Number(line.credit) || 0), 0);
   const difference = Math.round((totalDebit - totalCredit) * 100) / 100;
-  const activeLines = lines.filter((line) => line.bookId || line.debit || line.credit || line.description.trim());
+  const activeLines = lines.filter((line) => line.accountId || line.debit || line.credit || line.description.trim());
   const isBalanced = activeLines.length >= 2 && Math.abs(difference) < 0.005;
 
   // Update one editable journal line field.
@@ -69,7 +69,7 @@ export default function NewJournalVoucherPage() {
     const hasInvalidLine = validLines.some((line) => {
       const debit = Number(line.debit) || 0;
       const credit = Number(line.credit) || 0;
-      return !line.bookId || !((debit > 0 && credit === 0) || (credit > 0 && debit === 0));
+      return !line.accountId || !((debit > 0 && credit === 0) || (credit > 0 && debit === 0));
     });
 
     if (!title.trim() || !date || validLines.length < 2 || hasInvalidLine || Math.abs(difference) >= 0.005) {
@@ -77,7 +77,7 @@ export default function NewJournalVoucherPage() {
       return;
     }
 
-    const bookById = new Map((books ?? []).map((book) => [book.id, book]));
+    const accountById = new Map((accounts ?? []).map((account) => [account.id, account]));
     setIsSaving(true);
     try {
       const saved = await createTransaction({
@@ -90,18 +90,17 @@ export default function NewJournalVoucherPage() {
         currency,
         reference_number: reference.trim() || undefined,
         lines: validLines.map((line, index) => {
-          const book = bookById.get(line.bookId);
+          const account = accountById.get(line.accountId);
           const debit = Number(line.debit) || 0;
           const credit = Number(line.credit) || 0;
           return {
-            title: book?.name ?? 'Journal account',
+            title: account?.label ?? 'Journal account',
             description: line.description.trim() || undefined,
             line_type_id: 'journal',
             currency,
             base_amount: credit - debit,
             sort_order: index,
-            fin_book: line.bookId,
-            fin_account: book?.name ?? 'Journal account',
+            details: { chartAccountId: line.accountId },
           };
         }),
       });
@@ -143,7 +142,7 @@ export default function NewJournalVoucherPage() {
               <tbody className="divide-y">
                 {lines.map((line) => (
                   <tr key={line.id}>
-                    <td className="min-w-56 px-3 py-2"><Combobox options={accountOptions} value={line.bookId} onChange={(value) => updateLine(line.id, 'bookId', value)} placeholder="Choose account" searchPlaceholder="Search accounts…" notFoundMessage="No accounts found." /></td>
+                    <td className="min-w-56 px-3 py-2"><Combobox options={accountOptions} value={line.accountId} onChange={(value) => updateLine(line.id, 'accountId', value)} placeholder="Choose account" searchPlaceholder="Search accounts…" notFoundMessage="No accounts found." /></td>
                     <td className="min-w-56 px-3 py-2"><Input aria-label="Line description" value={line.description} onChange={(event) => updateLine(line.id, 'description', event.target.value)} placeholder="Description (optional)" /></td>
                     <td className="px-3 py-2"><Input aria-label="Debit amount" className="text-right tabular-nums" type="number" min="0" step="0.01" value={line.debit} onChange={(event) => updateLine(line.id, 'debit', event.target.value)} placeholder="0.00" /></td>
                     <td className="px-3 py-2"><Input aria-label="Credit amount" className="text-right tabular-nums" type="number" min="0" step="0.01" value={line.credit} onChange={(event) => updateLine(line.id, 'credit', event.target.value)} placeholder="0.00" /></td>

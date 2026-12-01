@@ -15,6 +15,8 @@ const recordGroups = [
       ['sales-order', 'Sales Order', 'Record a confirmed customer order.', ClipboardList],
       ['proforma-invoice', 'Proforma Invoice', 'Prepare a preliminary invoice.', ReceiptText],
       ['customer-payment', 'Customer Payment', 'Record money received from a customer.', Wallet],
+      ['sales-income', 'Sales Income', 'Record income from goods sold.', ArrowUpRight],
+      ['service-income', 'Service Income', 'Record income from services provided.', ArrowUpRight],
       ['invoice', 'Invoice', 'Issue the final sales invoice after payment.', ReceiptText],
       ['credit-note', 'Credit Note', 'Record a credit issued to a customer.', FileText],
     ] as const,
@@ -49,6 +51,10 @@ export default function DocumentsPage() {
 
   const recordHref = (slug: string) => {
     const params = new URLSearchParams(searchParams.toString());
+    if (slug === 'sales-income' || slug === 'service-income') {
+      params.set('type', slug);
+      return `/documents/new?${params.toString()}`;
+    }
     params.set('record', slug);
     if (slug === 'journal-voucher') {
       params.delete('record');

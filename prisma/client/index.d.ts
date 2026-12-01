@@ -54,6 +54,11 @@ export type PartyPaymentMethod = $Result.DefaultSelection<Prisma.$PartyPaymentMe
  */
 export type AssetGroup = $Result.DefaultSelection<Prisma.$AssetGroupPayload>
 /**
+ * Model ChartOfAccount
+ * 
+ */
+export type ChartOfAccount = $Result.DefaultSelection<Prisma.$ChartOfAccountPayload>
+/**
  * Model FinAccount
  * 
  */
@@ -456,6 +461,16 @@ export class PrismaClient<
     * ```
     */
   get assetGroup(): Prisma.AssetGroupDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.chartOfAccount`: Exposes CRUD operations for the **ChartOfAccount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ChartOfAccounts
+    * const chartOfAccounts = await prisma.chartOfAccount.findMany()
+    * ```
+    */
+  get chartOfAccount(): Prisma.ChartOfAccountDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.finAccount`: Exposes CRUD operations for the **FinAccount** model.
@@ -1111,6 +1126,7 @@ export namespace Prisma {
     PartyContact: 'PartyContact',
     PartyPaymentMethod: 'PartyPaymentMethod',
     AssetGroup: 'AssetGroup',
+    ChartOfAccount: 'ChartOfAccount',
     FinAccount: 'FinAccount',
     Transaction: 'Transaction',
     TransactionLine: 'TransactionLine',
@@ -1146,7 +1162,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "account" | "project" | "role" | "access" | "party" | "partyContact" | "partyPaymentMethod" | "assetGroup" | "finAccount" | "transaction" | "transactionLine" | "finAccountTransaction" | "projection" | "activityStock" | "document" | "documentRelationship" | "documentEvent" | "salesOrder" | "salesOrderItem" | "documentQuotation" | "documentQuotationAdjustment" | "documentAdjustmentItem" | "invoice" | "invoiceAdjustment" | "invoiceItem" | "proforma" | "proformaAdjustment" | "proformaItem"
+      modelProps: "account" | "project" | "role" | "access" | "party" | "partyContact" | "partyPaymentMethod" | "assetGroup" | "chartOfAccount" | "finAccount" | "transaction" | "transactionLine" | "finAccountTransaction" | "projection" | "activityStock" | "document" | "documentRelationship" | "documentEvent" | "salesOrder" | "salesOrderItem" | "documentQuotation" | "documentQuotationAdjustment" | "documentAdjustmentItem" | "invoice" | "invoiceAdjustment" | "invoiceItem" | "proforma" | "proformaAdjustment" | "proformaItem"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1739,6 +1755,80 @@ export namespace Prisma {
           count: {
             args: Prisma.AssetGroupCountArgs<ExtArgs>
             result: $Utils.Optional<AssetGroupCountAggregateOutputType> | number
+          }
+        }
+      }
+      ChartOfAccount: {
+        payload: Prisma.$ChartOfAccountPayload<ExtArgs>
+        fields: Prisma.ChartOfAccountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChartOfAccountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChartOfAccountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          findFirst: {
+            args: Prisma.ChartOfAccountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChartOfAccountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          findMany: {
+            args: Prisma.ChartOfAccountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>[]
+          }
+          create: {
+            args: Prisma.ChartOfAccountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          createMany: {
+            args: Prisma.ChartOfAccountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ChartOfAccountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>[]
+          }
+          delete: {
+            args: Prisma.ChartOfAccountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          update: {
+            args: Prisma.ChartOfAccountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          deleteMany: {
+            args: Prisma.ChartOfAccountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChartOfAccountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ChartOfAccountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>[]
+          }
+          upsert: {
+            args: Prisma.ChartOfAccountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChartOfAccountPayload>
+          }
+          aggregate: {
+            args: Prisma.ChartOfAccountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateChartOfAccount>
+          }
+          groupBy: {
+            args: Prisma.ChartOfAccountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChartOfAccountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ChartOfAccountCountArgs<ExtArgs>
+            result: $Utils.Optional<ChartOfAccountCountAggregateOutputType> | number
           }
         }
       }
@@ -3353,6 +3443,7 @@ export namespace Prisma {
     partyContact?: PartyContactOmit
     partyPaymentMethod?: PartyPaymentMethodOmit
     assetGroup?: AssetGroupOmit
+    chartOfAccount?: ChartOfAccountOmit
     finAccount?: FinAccountOmit
     transaction?: TransactionOmit
     transactionLine?: TransactionLineOmit
@@ -3514,6 +3605,7 @@ export namespace Prisma {
     accesses: number
     parties: number
     books: number
+    chartOfAccounts: number
     transactions: number
     projections: number
     finAccounts: number
@@ -3524,6 +3616,7 @@ export namespace Prisma {
     accesses?: boolean | ProjectCountOutputTypeCountAccessesArgs
     parties?: boolean | ProjectCountOutputTypeCountPartiesArgs
     books?: boolean | ProjectCountOutputTypeCountBooksArgs
+    chartOfAccounts?: boolean | ProjectCountOutputTypeCountChartOfAccountsArgs
     transactions?: boolean | ProjectCountOutputTypeCountTransactionsArgs
     projections?: boolean | ProjectCountOutputTypeCountProjectionsArgs
     finAccounts?: boolean | ProjectCountOutputTypeCountFinAccountsArgs
@@ -3560,6 +3653,13 @@ export namespace Prisma {
    */
   export type ProjectCountOutputTypeCountBooksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AssetGroupWhereInput
+  }
+
+  /**
+   * ProjectCountOutputType without action
+   */
+  export type ProjectCountOutputTypeCountChartOfAccountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChartOfAccountWhereInput
   }
 
   /**
@@ -5313,6 +5413,7 @@ export namespace Prisma {
     accesses?: boolean | Project$accessesArgs<ExtArgs>
     parties?: boolean | Project$partiesArgs<ExtArgs>
     books?: boolean | Project$booksArgs<ExtArgs>
+    chartOfAccounts?: boolean | Project$chartOfAccountsArgs<ExtArgs>
     transactions?: boolean | Project$transactionsArgs<ExtArgs>
     projections?: boolean | Project$projectionsArgs<ExtArgs>
     finAccounts?: boolean | Project$finAccountsArgs<ExtArgs>
@@ -5349,6 +5450,7 @@ export namespace Prisma {
     accesses?: boolean | Project$accessesArgs<ExtArgs>
     parties?: boolean | Project$partiesArgs<ExtArgs>
     books?: boolean | Project$booksArgs<ExtArgs>
+    chartOfAccounts?: boolean | Project$chartOfAccountsArgs<ExtArgs>
     transactions?: boolean | Project$transactionsArgs<ExtArgs>
     projections?: boolean | Project$projectionsArgs<ExtArgs>
     finAccounts?: boolean | Project$finAccountsArgs<ExtArgs>
@@ -5364,6 +5466,7 @@ export namespace Prisma {
       accesses: Prisma.$AccessPayload<ExtArgs>[]
       parties: Prisma.$PartyPayload<ExtArgs>[]
       books: Prisma.$AssetGroupPayload<ExtArgs>[]
+      chartOfAccounts: Prisma.$ChartOfAccountPayload<ExtArgs>[]
       transactions: Prisma.$TransactionPayload<ExtArgs>[]
       projections: Prisma.$ProjectionPayload<ExtArgs>[]
       finAccounts: Prisma.$FinAccountPayload<ExtArgs>[]
@@ -5772,6 +5875,7 @@ export namespace Prisma {
     accesses<T extends Project$accessesArgs<ExtArgs> = {}>(args?: Subset<T, Project$accessesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     parties<T extends Project$partiesArgs<ExtArgs> = {}>(args?: Subset<T, Project$partiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     books<T extends Project$booksArgs<ExtArgs> = {}>(args?: Subset<T, Project$booksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AssetGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    chartOfAccounts<T extends Project$chartOfAccountsArgs<ExtArgs> = {}>(args?: Subset<T, Project$chartOfAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transactions<T extends Project$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Project$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     projections<T extends Project$projectionsArgs<ExtArgs> = {}>(args?: Subset<T, Project$projectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finAccounts<T extends Project$finAccountsArgs<ExtArgs> = {}>(args?: Subset<T, Project$finAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6272,6 +6376,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AssetGroupScalarFieldEnum | AssetGroupScalarFieldEnum[]
+  }
+
+  /**
+   * Project.chartOfAccounts
+   */
+  export type Project$chartOfAccountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    where?: ChartOfAccountWhereInput
+    orderBy?: ChartOfAccountOrderByWithRelationInput | ChartOfAccountOrderByWithRelationInput[]
+    cursor?: ChartOfAccountWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ChartOfAccountScalarFieldEnum | ChartOfAccountScalarFieldEnum[]
   }
 
   /**
@@ -13180,6 +13308,1082 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AssetGroupInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ChartOfAccount
+   */
+
+  export type AggregateChartOfAccount = {
+    _count: ChartOfAccountCountAggregateOutputType | null
+    _min: ChartOfAccountMinAggregateOutputType | null
+    _max: ChartOfAccountMaxAggregateOutputType | null
+  }
+
+  export type ChartOfAccountMinAggregateOutputType = {
+    id: string | null
+    projectId: string | null
+    code: string | null
+    name: string | null
+    category: string | null
+    createdAt: Date | null
+  }
+
+  export type ChartOfAccountMaxAggregateOutputType = {
+    id: string | null
+    projectId: string | null
+    code: string | null
+    name: string | null
+    category: string | null
+    createdAt: Date | null
+  }
+
+  export type ChartOfAccountCountAggregateOutputType = {
+    id: number
+    projectId: number
+    code: number
+    name: number
+    category: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ChartOfAccountMinAggregateInputType = {
+    id?: true
+    projectId?: true
+    code?: true
+    name?: true
+    category?: true
+    createdAt?: true
+  }
+
+  export type ChartOfAccountMaxAggregateInputType = {
+    id?: true
+    projectId?: true
+    code?: true
+    name?: true
+    category?: true
+    createdAt?: true
+  }
+
+  export type ChartOfAccountCountAggregateInputType = {
+    id?: true
+    projectId?: true
+    code?: true
+    name?: true
+    category?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ChartOfAccountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChartOfAccount to aggregate.
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChartOfAccounts to fetch.
+     */
+    orderBy?: ChartOfAccountOrderByWithRelationInput | ChartOfAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChartOfAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChartOfAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChartOfAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ChartOfAccounts
+    **/
+    _count?: true | ChartOfAccountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChartOfAccountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChartOfAccountMaxAggregateInputType
+  }
+
+  export type GetChartOfAccountAggregateType<T extends ChartOfAccountAggregateArgs> = {
+        [P in keyof T & keyof AggregateChartOfAccount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateChartOfAccount[P]>
+      : GetScalarType<T[P], AggregateChartOfAccount[P]>
+  }
+
+
+
+
+  export type ChartOfAccountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChartOfAccountWhereInput
+    orderBy?: ChartOfAccountOrderByWithAggregationInput | ChartOfAccountOrderByWithAggregationInput[]
+    by: ChartOfAccountScalarFieldEnum[] | ChartOfAccountScalarFieldEnum
+    having?: ChartOfAccountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChartOfAccountCountAggregateInputType | true
+    _min?: ChartOfAccountMinAggregateInputType
+    _max?: ChartOfAccountMaxAggregateInputType
+  }
+
+  export type ChartOfAccountGroupByOutputType = {
+    id: string
+    projectId: string
+    code: string
+    name: string
+    category: string
+    createdAt: Date
+    _count: ChartOfAccountCountAggregateOutputType | null
+    _min: ChartOfAccountMinAggregateOutputType | null
+    _max: ChartOfAccountMaxAggregateOutputType | null
+  }
+
+  type GetChartOfAccountGroupByPayload<T extends ChartOfAccountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChartOfAccountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChartOfAccountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChartOfAccountGroupByOutputType[P]>
+            : GetScalarType<T[P], ChartOfAccountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChartOfAccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    code?: boolean
+    name?: boolean
+    category?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["chartOfAccount"]>
+
+  export type ChartOfAccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    code?: boolean
+    name?: boolean
+    category?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["chartOfAccount"]>
+
+  export type ChartOfAccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    code?: boolean
+    name?: boolean
+    category?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["chartOfAccount"]>
+
+  export type ChartOfAccountSelectScalar = {
+    id?: boolean
+    projectId?: boolean
+    code?: boolean
+    name?: boolean
+    category?: boolean
+    createdAt?: boolean
+  }
+
+  export type ChartOfAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "code" | "name" | "category" | "createdAt", ExtArgs["result"]["chartOfAccount"]>
+  export type ChartOfAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }
+  export type ChartOfAccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }
+  export type ChartOfAccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }
+
+  export type $ChartOfAccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ChartOfAccount"
+    objects: {
+      project: Prisma.$ProjectPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      projectId: string
+      code: string
+      name: string
+      category: string
+      createdAt: Date
+    }, ExtArgs["result"]["chartOfAccount"]>
+    composites: {}
+  }
+
+  type ChartOfAccountGetPayload<S extends boolean | null | undefined | ChartOfAccountDefaultArgs> = $Result.GetResult<Prisma.$ChartOfAccountPayload, S>
+
+  type ChartOfAccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChartOfAccountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChartOfAccountCountAggregateInputType | true
+    }
+
+  export interface ChartOfAccountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ChartOfAccount'], meta: { name: 'ChartOfAccount' } }
+    /**
+     * Find zero or one ChartOfAccount that matches the filter.
+     * @param {ChartOfAccountFindUniqueArgs} args - Arguments to find a ChartOfAccount
+     * @example
+     * // Get one ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChartOfAccountFindUniqueArgs>(args: SelectSubset<T, ChartOfAccountFindUniqueArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ChartOfAccount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChartOfAccountFindUniqueOrThrowArgs} args - Arguments to find a ChartOfAccount
+     * @example
+     * // Get one ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChartOfAccountFindUniqueOrThrowArgs>(args: SelectSubset<T, ChartOfAccountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChartOfAccount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountFindFirstArgs} args - Arguments to find a ChartOfAccount
+     * @example
+     * // Get one ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChartOfAccountFindFirstArgs>(args?: SelectSubset<T, ChartOfAccountFindFirstArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChartOfAccount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountFindFirstOrThrowArgs} args - Arguments to find a ChartOfAccount
+     * @example
+     * // Get one ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChartOfAccountFindFirstOrThrowArgs>(args?: SelectSubset<T, ChartOfAccountFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChartOfAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ChartOfAccounts
+     * const chartOfAccounts = await prisma.chartOfAccount.findMany()
+     * 
+     * // Get first 10 ChartOfAccounts
+     * const chartOfAccounts = await prisma.chartOfAccount.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const chartOfAccountWithIdOnly = await prisma.chartOfAccount.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ChartOfAccountFindManyArgs>(args?: SelectSubset<T, ChartOfAccountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ChartOfAccount.
+     * @param {ChartOfAccountCreateArgs} args - Arguments to create a ChartOfAccount.
+     * @example
+     * // Create one ChartOfAccount
+     * const ChartOfAccount = await prisma.chartOfAccount.create({
+     *   data: {
+     *     // ... data to create a ChartOfAccount
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChartOfAccountCreateArgs>(args: SelectSubset<T, ChartOfAccountCreateArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ChartOfAccounts.
+     * @param {ChartOfAccountCreateManyArgs} args - Arguments to create many ChartOfAccounts.
+     * @example
+     * // Create many ChartOfAccounts
+     * const chartOfAccount = await prisma.chartOfAccount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChartOfAccountCreateManyArgs>(args?: SelectSubset<T, ChartOfAccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ChartOfAccounts and returns the data saved in the database.
+     * @param {ChartOfAccountCreateManyAndReturnArgs} args - Arguments to create many ChartOfAccounts.
+     * @example
+     * // Create many ChartOfAccounts
+     * const chartOfAccount = await prisma.chartOfAccount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ChartOfAccounts and only return the `id`
+     * const chartOfAccountWithIdOnly = await prisma.chartOfAccount.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ChartOfAccountCreateManyAndReturnArgs>(args?: SelectSubset<T, ChartOfAccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ChartOfAccount.
+     * @param {ChartOfAccountDeleteArgs} args - Arguments to delete one ChartOfAccount.
+     * @example
+     * // Delete one ChartOfAccount
+     * const ChartOfAccount = await prisma.chartOfAccount.delete({
+     *   where: {
+     *     // ... filter to delete one ChartOfAccount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChartOfAccountDeleteArgs>(args: SelectSubset<T, ChartOfAccountDeleteArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ChartOfAccount.
+     * @param {ChartOfAccountUpdateArgs} args - Arguments to update one ChartOfAccount.
+     * @example
+     * // Update one ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChartOfAccountUpdateArgs>(args: SelectSubset<T, ChartOfAccountUpdateArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ChartOfAccounts.
+     * @param {ChartOfAccountDeleteManyArgs} args - Arguments to filter ChartOfAccounts to delete.
+     * @example
+     * // Delete a few ChartOfAccounts
+     * const { count } = await prisma.chartOfAccount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChartOfAccountDeleteManyArgs>(args?: SelectSubset<T, ChartOfAccountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChartOfAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ChartOfAccounts
+     * const chartOfAccount = await prisma.chartOfAccount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChartOfAccountUpdateManyArgs>(args: SelectSubset<T, ChartOfAccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChartOfAccounts and returns the data updated in the database.
+     * @param {ChartOfAccountUpdateManyAndReturnArgs} args - Arguments to update many ChartOfAccounts.
+     * @example
+     * // Update many ChartOfAccounts
+     * const chartOfAccount = await prisma.chartOfAccount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ChartOfAccounts and only return the `id`
+     * const chartOfAccountWithIdOnly = await prisma.chartOfAccount.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ChartOfAccountUpdateManyAndReturnArgs>(args: SelectSubset<T, ChartOfAccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ChartOfAccount.
+     * @param {ChartOfAccountUpsertArgs} args - Arguments to update or create a ChartOfAccount.
+     * @example
+     * // Update or create a ChartOfAccount
+     * const chartOfAccount = await prisma.chartOfAccount.upsert({
+     *   create: {
+     *     // ... data to create a ChartOfAccount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ChartOfAccount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChartOfAccountUpsertArgs>(args: SelectSubset<T, ChartOfAccountUpsertArgs<ExtArgs>>): Prisma__ChartOfAccountClient<$Result.GetResult<Prisma.$ChartOfAccountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ChartOfAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountCountArgs} args - Arguments to filter ChartOfAccounts to count.
+     * @example
+     * // Count the number of ChartOfAccounts
+     * const count = await prisma.chartOfAccount.count({
+     *   where: {
+     *     // ... the filter for the ChartOfAccounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChartOfAccountCountArgs>(
+      args?: Subset<T, ChartOfAccountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChartOfAccountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ChartOfAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChartOfAccountAggregateArgs>(args: Subset<T, ChartOfAccountAggregateArgs>): Prisma.PrismaPromise<GetChartOfAccountAggregateType<T>>
+
+    /**
+     * Group by ChartOfAccount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChartOfAccountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChartOfAccountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChartOfAccountGroupByArgs['orderBy'] }
+        : { orderBy?: ChartOfAccountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChartOfAccountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChartOfAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ChartOfAccount model
+   */
+  readonly fields: ChartOfAccountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ChartOfAccount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChartOfAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectDefaultArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ChartOfAccount model
+   */
+  interface ChartOfAccountFieldRefs {
+    readonly id: FieldRef<"ChartOfAccount", 'String'>
+    readonly projectId: FieldRef<"ChartOfAccount", 'String'>
+    readonly code: FieldRef<"ChartOfAccount", 'String'>
+    readonly name: FieldRef<"ChartOfAccount", 'String'>
+    readonly category: FieldRef<"ChartOfAccount", 'String'>
+    readonly createdAt: FieldRef<"ChartOfAccount", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ChartOfAccount findUnique
+   */
+  export type ChartOfAccountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which ChartOfAccount to fetch.
+     */
+    where: ChartOfAccountWhereUniqueInput
+  }
+
+  /**
+   * ChartOfAccount findUniqueOrThrow
+   */
+  export type ChartOfAccountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which ChartOfAccount to fetch.
+     */
+    where: ChartOfAccountWhereUniqueInput
+  }
+
+  /**
+   * ChartOfAccount findFirst
+   */
+  export type ChartOfAccountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which ChartOfAccount to fetch.
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChartOfAccounts to fetch.
+     */
+    orderBy?: ChartOfAccountOrderByWithRelationInput | ChartOfAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChartOfAccounts.
+     */
+    cursor?: ChartOfAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChartOfAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChartOfAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChartOfAccounts.
+     */
+    distinct?: ChartOfAccountScalarFieldEnum | ChartOfAccountScalarFieldEnum[]
+  }
+
+  /**
+   * ChartOfAccount findFirstOrThrow
+   */
+  export type ChartOfAccountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which ChartOfAccount to fetch.
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChartOfAccounts to fetch.
+     */
+    orderBy?: ChartOfAccountOrderByWithRelationInput | ChartOfAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChartOfAccounts.
+     */
+    cursor?: ChartOfAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChartOfAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChartOfAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChartOfAccounts.
+     */
+    distinct?: ChartOfAccountScalarFieldEnum | ChartOfAccountScalarFieldEnum[]
+  }
+
+  /**
+   * ChartOfAccount findMany
+   */
+  export type ChartOfAccountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter, which ChartOfAccounts to fetch.
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChartOfAccounts to fetch.
+     */
+    orderBy?: ChartOfAccountOrderByWithRelationInput | ChartOfAccountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ChartOfAccounts.
+     */
+    cursor?: ChartOfAccountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChartOfAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChartOfAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChartOfAccounts.
+     */
+    distinct?: ChartOfAccountScalarFieldEnum | ChartOfAccountScalarFieldEnum[]
+  }
+
+  /**
+   * ChartOfAccount create
+   */
+  export type ChartOfAccountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ChartOfAccount.
+     */
+    data: XOR<ChartOfAccountCreateInput, ChartOfAccountUncheckedCreateInput>
+  }
+
+  /**
+   * ChartOfAccount createMany
+   */
+  export type ChartOfAccountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ChartOfAccounts.
+     */
+    data: ChartOfAccountCreateManyInput | ChartOfAccountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ChartOfAccount createManyAndReturn
+   */
+  export type ChartOfAccountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * The data used to create many ChartOfAccounts.
+     */
+    data: ChartOfAccountCreateManyInput | ChartOfAccountCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ChartOfAccount update
+   */
+  export type ChartOfAccountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ChartOfAccount.
+     */
+    data: XOR<ChartOfAccountUpdateInput, ChartOfAccountUncheckedUpdateInput>
+    /**
+     * Choose, which ChartOfAccount to update.
+     */
+    where: ChartOfAccountWhereUniqueInput
+  }
+
+  /**
+   * ChartOfAccount updateMany
+   */
+  export type ChartOfAccountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ChartOfAccounts.
+     */
+    data: XOR<ChartOfAccountUpdateManyMutationInput, ChartOfAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which ChartOfAccounts to update
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * Limit how many ChartOfAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChartOfAccount updateManyAndReturn
+   */
+  export type ChartOfAccountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * The data used to update ChartOfAccounts.
+     */
+    data: XOR<ChartOfAccountUpdateManyMutationInput, ChartOfAccountUncheckedUpdateManyInput>
+    /**
+     * Filter which ChartOfAccounts to update
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * Limit how many ChartOfAccounts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ChartOfAccount upsert
+   */
+  export type ChartOfAccountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ChartOfAccount to update in case it exists.
+     */
+    where: ChartOfAccountWhereUniqueInput
+    /**
+     * In case the ChartOfAccount found by the `where` argument doesn't exist, create a new ChartOfAccount with this data.
+     */
+    create: XOR<ChartOfAccountCreateInput, ChartOfAccountUncheckedCreateInput>
+    /**
+     * In case the ChartOfAccount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChartOfAccountUpdateInput, ChartOfAccountUncheckedUpdateInput>
+  }
+
+  /**
+   * ChartOfAccount delete
+   */
+  export type ChartOfAccountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
+    /**
+     * Filter which ChartOfAccount to delete.
+     */
+    where: ChartOfAccountWhereUniqueInput
+  }
+
+  /**
+   * ChartOfAccount deleteMany
+   */
+  export type ChartOfAccountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChartOfAccounts to delete
+     */
+    where?: ChartOfAccountWhereInput
+    /**
+     * Limit how many ChartOfAccounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChartOfAccount without action
+   */
+  export type ChartOfAccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChartOfAccount
+     */
+    select?: ChartOfAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChartOfAccount
+     */
+    omit?: ChartOfAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChartOfAccountInclude<ExtArgs> | null
   }
 
 
@@ -37868,6 +39072,18 @@ export namespace Prisma {
   export type AssetGroupScalarFieldEnum = (typeof AssetGroupScalarFieldEnum)[keyof typeof AssetGroupScalarFieldEnum]
 
 
+  export const ChartOfAccountScalarFieldEnum: {
+    id: 'id',
+    projectId: 'projectId',
+    code: 'code',
+    name: 'name',
+    category: 'category',
+    createdAt: 'createdAt'
+  };
+
+  export type ChartOfAccountScalarFieldEnum = (typeof ChartOfAccountScalarFieldEnum)[keyof typeof ChartOfAccountScalarFieldEnum]
+
+
   export const FinAccountScalarFieldEnum: {
     id: 'id',
     profile_id: 'profile_id',
@@ -38570,6 +39786,7 @@ export namespace Prisma {
     accesses?: AccessListRelationFilter
     parties?: PartyListRelationFilter
     books?: AssetGroupListRelationFilter
+    chartOfAccounts?: ChartOfAccountListRelationFilter
     transactions?: TransactionListRelationFilter
     projections?: ProjectionListRelationFilter
     finAccounts?: FinAccountListRelationFilter
@@ -38585,6 +39802,7 @@ export namespace Prisma {
     accesses?: AccessOrderByRelationAggregateInput
     parties?: PartyOrderByRelationAggregateInput
     books?: AssetGroupOrderByRelationAggregateInput
+    chartOfAccounts?: ChartOfAccountOrderByRelationAggregateInput
     transactions?: TransactionOrderByRelationAggregateInput
     projections?: ProjectionOrderByRelationAggregateInput
     finAccounts?: FinAccountOrderByRelationAggregateInput
@@ -38603,6 +39821,7 @@ export namespace Prisma {
     accesses?: AccessListRelationFilter
     parties?: PartyListRelationFilter
     books?: AssetGroupListRelationFilter
+    chartOfAccounts?: ChartOfAccountListRelationFilter
     transactions?: TransactionListRelationFilter
     projections?: ProjectionListRelationFilter
     finAccounts?: FinAccountListRelationFilter
@@ -39042,6 +40261,67 @@ export namespace Prisma {
     accountId?: StringWithAggregatesFilter<"AssetGroup"> | string
     projectId?: UuidWithAggregatesFilter<"AssetGroup"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AssetGroup"> | Date | string
+  }
+
+  export type ChartOfAccountWhereInput = {
+    AND?: ChartOfAccountWhereInput | ChartOfAccountWhereInput[]
+    OR?: ChartOfAccountWhereInput[]
+    NOT?: ChartOfAccountWhereInput | ChartOfAccountWhereInput[]
+    id?: UuidFilter<"ChartOfAccount"> | string
+    projectId?: UuidFilter<"ChartOfAccount"> | string
+    code?: StringFilter<"ChartOfAccount"> | string
+    name?: StringFilter<"ChartOfAccount"> | string
+    category?: StringFilter<"ChartOfAccount"> | string
+    createdAt?: DateTimeFilter<"ChartOfAccount"> | Date | string
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+  }
+
+  export type ChartOfAccountOrderByWithRelationInput = {
+    id?: SortOrder
+    projectId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    project?: ProjectOrderByWithRelationInput
+  }
+
+  export type ChartOfAccountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    projectId_code?: ChartOfAccountProjectIdCodeCompoundUniqueInput
+    AND?: ChartOfAccountWhereInput | ChartOfAccountWhereInput[]
+    OR?: ChartOfAccountWhereInput[]
+    NOT?: ChartOfAccountWhereInput | ChartOfAccountWhereInput[]
+    projectId?: UuidFilter<"ChartOfAccount"> | string
+    code?: StringFilter<"ChartOfAccount"> | string
+    name?: StringFilter<"ChartOfAccount"> | string
+    category?: StringFilter<"ChartOfAccount"> | string
+    createdAt?: DateTimeFilter<"ChartOfAccount"> | Date | string
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+  }, "id" | "projectId_code">
+
+  export type ChartOfAccountOrderByWithAggregationInput = {
+    id?: SortOrder
+    projectId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    _count?: ChartOfAccountCountOrderByAggregateInput
+    _max?: ChartOfAccountMaxOrderByAggregateInput
+    _min?: ChartOfAccountMinOrderByAggregateInput
+  }
+
+  export type ChartOfAccountScalarWhereWithAggregatesInput = {
+    AND?: ChartOfAccountScalarWhereWithAggregatesInput | ChartOfAccountScalarWhereWithAggregatesInput[]
+    OR?: ChartOfAccountScalarWhereWithAggregatesInput[]
+    NOT?: ChartOfAccountScalarWhereWithAggregatesInput | ChartOfAccountScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"ChartOfAccount"> | string
+    projectId?: UuidWithAggregatesFilter<"ChartOfAccount"> | string
+    code?: StringWithAggregatesFilter<"ChartOfAccount"> | string
+    name?: StringWithAggregatesFilter<"ChartOfAccount"> | string
+    category?: StringWithAggregatesFilter<"ChartOfAccount"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"ChartOfAccount"> | Date | string
   }
 
   export type FinAccountWhereInput = {
@@ -41131,6 +42411,7 @@ export namespace Prisma {
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
@@ -41146,6 +42427,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
@@ -41161,6 +42443,7 @@ export namespace Prisma {
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
@@ -41176,6 +42459,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
@@ -41630,6 +42914,68 @@ export namespace Prisma {
     currency?: NullableStringFieldUpdateOperationsInput | string | null
     accountId?: StringFieldUpdateOperationsInput | string
     projectId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountCreateInput = {
+    id?: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+    project: ProjectCreateNestedOneWithoutChartOfAccountsInput
+  }
+
+  export type ChartOfAccountUncheckedCreateInput = {
+    id?: string
+    projectId: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+  }
+
+  export type ChartOfAccountUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: ProjectUpdateOneRequiredWithoutChartOfAccountsNestedInput
+  }
+
+  export type ChartOfAccountUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountCreateManyInput = {
+    id?: string
+    projectId: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+  }
+
+  export type ChartOfAccountUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -44093,6 +45439,12 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type ChartOfAccountListRelationFilter = {
+    every?: ChartOfAccountWhereInput
+    some?: ChartOfAccountWhereInput
+    none?: ChartOfAccountWhereInput
+  }
+
   export type ProjectionListRelationFilter = {
     every?: ProjectionWhereInput
     some?: ProjectionWhereInput
@@ -44109,6 +45461,10 @@ export namespace Prisma {
     every?: DocumentWhereInput
     some?: DocumentWhereInput
     none?: DocumentWhereInput
+  }
+
+  export type ChartOfAccountOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type ProjectionOrderByRelationAggregateInput = {
@@ -44540,6 +45896,38 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumAccountTypeFilter<$PrismaModel>
     _max?: NestedEnumAccountTypeFilter<$PrismaModel>
+  }
+
+  export type ChartOfAccountProjectIdCodeCompoundUniqueInput = {
+    projectId: string
+    code: string
+  }
+
+  export type ChartOfAccountCountOrderByAggregateInput = {
+    id?: SortOrder
+    projectId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChartOfAccountMaxOrderByAggregateInput = {
+    id?: SortOrder
+    projectId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChartOfAccountMinOrderByAggregateInput = {
+    id?: SortOrder
+    projectId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type BoolFilter<$PrismaModel = never> = {
@@ -46288,6 +47676,13 @@ export namespace Prisma {
     connect?: AssetGroupWhereUniqueInput | AssetGroupWhereUniqueInput[]
   }
 
+  export type ChartOfAccountCreateNestedManyWithoutProjectInput = {
+    create?: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput> | ChartOfAccountCreateWithoutProjectInput[] | ChartOfAccountUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ChartOfAccountCreateOrConnectWithoutProjectInput | ChartOfAccountCreateOrConnectWithoutProjectInput[]
+    createMany?: ChartOfAccountCreateManyProjectInputEnvelope
+    connect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+  }
+
   export type TransactionCreateNestedManyWithoutProjectInput = {
     create?: XOR<TransactionCreateWithoutProjectInput, TransactionUncheckedCreateWithoutProjectInput> | TransactionCreateWithoutProjectInput[] | TransactionUncheckedCreateWithoutProjectInput[]
     connectOrCreate?: TransactionCreateOrConnectWithoutProjectInput | TransactionCreateOrConnectWithoutProjectInput[]
@@ -46335,6 +47730,13 @@ export namespace Prisma {
     connectOrCreate?: AssetGroupCreateOrConnectWithoutProjectInput | AssetGroupCreateOrConnectWithoutProjectInput[]
     createMany?: AssetGroupCreateManyProjectInputEnvelope
     connect?: AssetGroupWhereUniqueInput | AssetGroupWhereUniqueInput[]
+  }
+
+  export type ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput = {
+    create?: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput> | ChartOfAccountCreateWithoutProjectInput[] | ChartOfAccountUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ChartOfAccountCreateOrConnectWithoutProjectInput | ChartOfAccountCreateOrConnectWithoutProjectInput[]
+    createMany?: ChartOfAccountCreateManyProjectInputEnvelope
+    connect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
   }
 
   export type TransactionUncheckedCreateNestedManyWithoutProjectInput = {
@@ -46409,6 +47811,20 @@ export namespace Prisma {
     update?: AssetGroupUpdateWithWhereUniqueWithoutProjectInput | AssetGroupUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: AssetGroupUpdateManyWithWhereWithoutProjectInput | AssetGroupUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: AssetGroupScalarWhereInput | AssetGroupScalarWhereInput[]
+  }
+
+  export type ChartOfAccountUpdateManyWithoutProjectNestedInput = {
+    create?: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput> | ChartOfAccountCreateWithoutProjectInput[] | ChartOfAccountUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ChartOfAccountCreateOrConnectWithoutProjectInput | ChartOfAccountCreateOrConnectWithoutProjectInput[]
+    upsert?: ChartOfAccountUpsertWithWhereUniqueWithoutProjectInput | ChartOfAccountUpsertWithWhereUniqueWithoutProjectInput[]
+    createMany?: ChartOfAccountCreateManyProjectInputEnvelope
+    set?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    disconnect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    delete?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    connect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    update?: ChartOfAccountUpdateWithWhereUniqueWithoutProjectInput | ChartOfAccountUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: ChartOfAccountUpdateManyWithWhereWithoutProjectInput | ChartOfAccountUpdateManyWithWhereWithoutProjectInput[]
+    deleteMany?: ChartOfAccountScalarWhereInput | ChartOfAccountScalarWhereInput[]
   }
 
   export type TransactionUpdateManyWithoutProjectNestedInput = {
@@ -46507,6 +47923,20 @@ export namespace Prisma {
     update?: AssetGroupUpdateWithWhereUniqueWithoutProjectInput | AssetGroupUpdateWithWhereUniqueWithoutProjectInput[]
     updateMany?: AssetGroupUpdateManyWithWhereWithoutProjectInput | AssetGroupUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: AssetGroupScalarWhereInput | AssetGroupScalarWhereInput[]
+  }
+
+  export type ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput = {
+    create?: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput> | ChartOfAccountCreateWithoutProjectInput[] | ChartOfAccountUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ChartOfAccountCreateOrConnectWithoutProjectInput | ChartOfAccountCreateOrConnectWithoutProjectInput[]
+    upsert?: ChartOfAccountUpsertWithWhereUniqueWithoutProjectInput | ChartOfAccountUpsertWithWhereUniqueWithoutProjectInput[]
+    createMany?: ChartOfAccountCreateManyProjectInputEnvelope
+    set?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    disconnect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    delete?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    connect?: ChartOfAccountWhereUniqueInput | ChartOfAccountWhereUniqueInput[]
+    update?: ChartOfAccountUpdateWithWhereUniqueWithoutProjectInput | ChartOfAccountUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: ChartOfAccountUpdateManyWithWhereWithoutProjectInput | ChartOfAccountUpdateManyWithWhereWithoutProjectInput[]
+    deleteMany?: ChartOfAccountScalarWhereInput | ChartOfAccountScalarWhereInput[]
   }
 
   export type TransactionUncheckedUpdateManyWithoutProjectNestedInput = {
@@ -47155,6 +48585,20 @@ export namespace Prisma {
     update?: FinAccountTransactionUpdateWithWhereUniqueWithoutFinAccountInput | FinAccountTransactionUpdateWithWhereUniqueWithoutFinAccountInput[]
     updateMany?: FinAccountTransactionUpdateManyWithWhereWithoutFinAccountInput | FinAccountTransactionUpdateManyWithWhereWithoutFinAccountInput[]
     deleteMany?: FinAccountTransactionScalarWhereInput | FinAccountTransactionScalarWhereInput[]
+  }
+
+  export type ProjectCreateNestedOneWithoutChartOfAccountsInput = {
+    create?: XOR<ProjectCreateWithoutChartOfAccountsInput, ProjectUncheckedCreateWithoutChartOfAccountsInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutChartOfAccountsInput
+    connect?: ProjectWhereUniqueInput
+  }
+
+  export type ProjectUpdateOneRequiredWithoutChartOfAccountsNestedInput = {
+    create?: XOR<ProjectCreateWithoutChartOfAccountsInput, ProjectUncheckedCreateWithoutChartOfAccountsInput>
+    connectOrCreate?: ProjectCreateOrConnectWithoutChartOfAccountsInput
+    upsert?: ProjectUpsertWithoutChartOfAccountsInput
+    connect?: ProjectWhereUniqueInput
+    update?: XOR<XOR<ProjectUpdateToOneWithWhereWithoutChartOfAccountsInput, ProjectUpdateWithoutChartOfAccountsInput>, ProjectUncheckedUpdateWithoutChartOfAccountsInput>
   }
 
   export type ProjectCreateNestedOneWithoutFinAccountsInput = {
@@ -48996,6 +50440,32 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ChartOfAccountCreateWithoutProjectInput = {
+    id?: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+  }
+
+  export type ChartOfAccountUncheckedCreateWithoutProjectInput = {
+    id?: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+  }
+
+  export type ChartOfAccountCreateOrConnectWithoutProjectInput = {
+    where: ChartOfAccountWhereUniqueInput
+    create: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput>
+  }
+
+  export type ChartOfAccountCreateManyProjectInputEnvelope = {
+    data: ChartOfAccountCreateManyProjectInput | ChartOfAccountCreateManyProjectInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TransactionCreateWithoutProjectInput = {
     id?: string
     transactionTypeId: string
@@ -49214,6 +50684,34 @@ export namespace Prisma {
     data: XOR<AssetGroupUpdateManyMutationInput, AssetGroupUncheckedUpdateManyWithoutProjectInput>
   }
 
+  export type ChartOfAccountUpsertWithWhereUniqueWithoutProjectInput = {
+    where: ChartOfAccountWhereUniqueInput
+    update: XOR<ChartOfAccountUpdateWithoutProjectInput, ChartOfAccountUncheckedUpdateWithoutProjectInput>
+    create: XOR<ChartOfAccountCreateWithoutProjectInput, ChartOfAccountUncheckedCreateWithoutProjectInput>
+  }
+
+  export type ChartOfAccountUpdateWithWhereUniqueWithoutProjectInput = {
+    where: ChartOfAccountWhereUniqueInput
+    data: XOR<ChartOfAccountUpdateWithoutProjectInput, ChartOfAccountUncheckedUpdateWithoutProjectInput>
+  }
+
+  export type ChartOfAccountUpdateManyWithWhereWithoutProjectInput = {
+    where: ChartOfAccountScalarWhereInput
+    data: XOR<ChartOfAccountUpdateManyMutationInput, ChartOfAccountUncheckedUpdateManyWithoutProjectInput>
+  }
+
+  export type ChartOfAccountScalarWhereInput = {
+    AND?: ChartOfAccountScalarWhereInput | ChartOfAccountScalarWhereInput[]
+    OR?: ChartOfAccountScalarWhereInput[]
+    NOT?: ChartOfAccountScalarWhereInput | ChartOfAccountScalarWhereInput[]
+    id?: UuidFilter<"ChartOfAccount"> | string
+    projectId?: UuidFilter<"ChartOfAccount"> | string
+    code?: StringFilter<"ChartOfAccount"> | string
+    name?: StringFilter<"ChartOfAccount"> | string
+    category?: StringFilter<"ChartOfAccount"> | string
+    createdAt?: DateTimeFilter<"ChartOfAccount"> | Date | string
+  }
+
   export type TransactionUpsertWithWhereUniqueWithoutProjectInput = {
     where: TransactionWhereUniqueInput
     update: XOR<TransactionUpdateWithoutProjectInput, TransactionUncheckedUpdateWithoutProjectInput>
@@ -49424,6 +50922,7 @@ export namespace Prisma {
     createdOn?: Date | string
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
@@ -49438,6 +50937,7 @@ export namespace Prisma {
     createdOn?: Date | string
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
@@ -49526,6 +51026,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
@@ -49540,6 +51041,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
@@ -49581,6 +51083,7 @@ export namespace Prisma {
     createdOn?: Date | string
     accesses?: AccessCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
@@ -49595,6 +51098,7 @@ export namespace Prisma {
     createdOn?: Date | string
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
@@ -49978,6 +51482,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
@@ -49992,6 +51497,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
@@ -50443,6 +51949,7 @@ export namespace Prisma {
     createdOn?: Date | string
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
@@ -50457,6 +51964,7 @@ export namespace Prisma {
     createdOn?: Date | string
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
@@ -50632,6 +52140,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
@@ -50646,6 +52155,7 @@ export namespace Prisma {
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
@@ -50735,6 +52245,82 @@ export namespace Prisma {
     data: XOR<FinAccountTransactionUpdateManyMutationInput, FinAccountTransactionUncheckedUpdateManyWithoutFinAccountInput>
   }
 
+  export type ProjectCreateWithoutChartOfAccountsInput = {
+    id?: string
+    name: string
+    status: string
+    details?: NullableJsonNullValueInput | InputJsonValue
+    createdOn?: Date | string
+    accesses?: AccessCreateNestedManyWithoutProjectInput
+    parties?: PartyCreateNestedManyWithoutProjectInput
+    books?: AssetGroupCreateNestedManyWithoutProjectInput
+    transactions?: TransactionCreateNestedManyWithoutProjectInput
+    projections?: ProjectionCreateNestedManyWithoutProjectInput
+    finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
+    documents?: DocumentCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutChartOfAccountsInput = {
+    id?: string
+    name: string
+    status: string
+    details?: NullableJsonNullValueInput | InputJsonValue
+    createdOn?: Date | string
+    accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
+    parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
+    books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
+    projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
+    finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutChartOfAccountsInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutChartOfAccountsInput, ProjectUncheckedCreateWithoutChartOfAccountsInput>
+  }
+
+  export type ProjectUpsertWithoutChartOfAccountsInput = {
+    update: XOR<ProjectUpdateWithoutChartOfAccountsInput, ProjectUncheckedUpdateWithoutChartOfAccountsInput>
+    create: XOR<ProjectCreateWithoutChartOfAccountsInput, ProjectUncheckedCreateWithoutChartOfAccountsInput>
+    where?: ProjectWhereInput
+  }
+
+  export type ProjectUpdateToOneWithWhereWithoutChartOfAccountsInput = {
+    where?: ProjectWhereInput
+    data: XOR<ProjectUpdateWithoutChartOfAccountsInput, ProjectUncheckedUpdateWithoutChartOfAccountsInput>
+  }
+
+  export type ProjectUpdateWithoutChartOfAccountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    details?: NullableJsonNullValueInput | InputJsonValue
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accesses?: AccessUpdateManyWithoutProjectNestedInput
+    parties?: PartyUpdateManyWithoutProjectNestedInput
+    books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    transactions?: TransactionUpdateManyWithoutProjectNestedInput
+    projections?: ProjectionUpdateManyWithoutProjectNestedInput
+    finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
+    documents?: DocumentUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutChartOfAccountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    details?: NullableJsonNullValueInput | InputJsonValue
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
+    parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
+    books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
+    projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
+    finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
   export type ProjectCreateWithoutFinAccountsInput = {
     id?: string
     name: string
@@ -50744,6 +52330,7 @@ export namespace Prisma {
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     documents?: DocumentCreateNestedManyWithoutProjectInput
@@ -50758,6 +52345,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     documents?: DocumentUncheckedCreateNestedManyWithoutProjectInput
@@ -50788,6 +52376,7 @@ export namespace Prisma {
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     documents?: DocumentUpdateManyWithoutProjectNestedInput
@@ -50802,6 +52391,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutProjectNestedInput
@@ -50843,6 +52433,7 @@ export namespace Prisma {
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
     documents?: DocumentCreateNestedManyWithoutProjectInput
@@ -50857,6 +52448,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
     documents?: DocumentUncheckedCreateNestedManyWithoutProjectInput
@@ -50964,6 +52556,7 @@ export namespace Prisma {
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
     documents?: DocumentUpdateManyWithoutProjectNestedInput
@@ -50978,6 +52571,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutProjectNestedInput
@@ -51332,6 +52926,7 @@ export namespace Prisma {
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
     documents?: DocumentCreateNestedManyWithoutProjectInput
@@ -51346,6 +52941,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
     documents?: DocumentUncheckedCreateNestedManyWithoutProjectInput
@@ -51376,6 +52972,7 @@ export namespace Prisma {
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
     documents?: DocumentUpdateManyWithoutProjectNestedInput
@@ -51390,6 +52987,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutProjectNestedInput
@@ -51480,6 +53078,7 @@ export namespace Prisma {
     accesses?: AccessCreateNestedManyWithoutProjectInput
     parties?: PartyCreateNestedManyWithoutProjectInput
     books?: AssetGroupCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountCreateNestedManyWithoutProjectInput
     transactions?: TransactionCreateNestedManyWithoutProjectInput
     projections?: ProjectionCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountCreateNestedManyWithoutProjectInput
@@ -51494,6 +53093,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedCreateNestedManyWithoutProjectInput
     parties?: PartyUncheckedCreateNestedManyWithoutProjectInput
     books?: AssetGroupUncheckedCreateNestedManyWithoutProjectInput
+    chartOfAccounts?: ChartOfAccountUncheckedCreateNestedManyWithoutProjectInput
     transactions?: TransactionUncheckedCreateNestedManyWithoutProjectInput
     projections?: ProjectionUncheckedCreateNestedManyWithoutProjectInput
     finAccounts?: FinAccountUncheckedCreateNestedManyWithoutProjectInput
@@ -51812,6 +53412,7 @@ export namespace Prisma {
     accesses?: AccessUpdateManyWithoutProjectNestedInput
     parties?: PartyUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUpdateManyWithoutProjectNestedInput
@@ -51826,6 +53427,7 @@ export namespace Prisma {
     accesses?: AccessUncheckedUpdateManyWithoutProjectNestedInput
     parties?: PartyUncheckedUpdateManyWithoutProjectNestedInput
     books?: AssetGroupUncheckedUpdateManyWithoutProjectNestedInput
+    chartOfAccounts?: ChartOfAccountUncheckedUpdateManyWithoutProjectNestedInput
     transactions?: TransactionUncheckedUpdateManyWithoutProjectNestedInput
     projections?: ProjectionUncheckedUpdateManyWithoutProjectNestedInput
     finAccounts?: FinAccountUncheckedUpdateManyWithoutProjectNestedInput
@@ -54470,6 +56072,14 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type ChartOfAccountCreateManyProjectInput = {
+    id?: string
+    code: string
+    name: string
+    category: string
+    createdAt?: Date | string
+  }
+
   export type TransactionCreateManyProjectInput = {
     id?: string
     organizationId: string
@@ -54628,6 +56238,30 @@ export namespace Prisma {
     accountType?: NullableStringFieldUpdateOperationsInput | string | null
     currency?: NullableStringFieldUpdateOperationsInput | string | null
     accountId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountUncheckedUpdateWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChartOfAccountUncheckedUpdateManyWithoutProjectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
