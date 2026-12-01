@@ -162,10 +162,18 @@ export async function createTransactionForOwner(owner: TransactionOwner, payload
       });
     }
 
+    const transactionDetails = transaction.details && typeof transaction.details === 'object' && !Array.isArray(transaction.details)
+      ? transaction.details as Record<string, unknown>
+      : {};
+    const isCustomerPayment = transactionDetails.entryKind === 'customer_payment';
+    const storedTotal = Number(transactionDetails.total_paid ?? 0);
+
     return tx.transaction.update({
       where: { id: transaction.id },
       data: {
-        finalAmount: computeTransactionFinalAmount(savedLines),
+        finalAmount: isCustomerPayment && Number.isFinite(storedTotal)
+          ? new Prisma.Decimal(storedTotal)
+          : computeTransactionFinalAmount(savedLines),
       },
       include: {
         lines: {

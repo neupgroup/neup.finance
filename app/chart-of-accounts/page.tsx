@@ -12,7 +12,7 @@ const chartGroups = [
     name: 'Liabilities',
     description: 'What the business owes.',
     icon: Landmark,
-    accounts: ['2100 · Accounts Payable', '2200 · Loans Payable', '2300 · VAT Payable', '2600 · Customer Advances'],
+    accounts: ['2100 · Accounts Payable', '2200 · Loans Payable', '2300 · VAT Payable', '2400 · Tax Payable', '2600 · Customer Advances'],
   },
   {
     name: 'Equity',

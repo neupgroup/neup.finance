@@ -86,6 +86,7 @@ export default function FinAccountsPage() {
   const searchParams = useSearchParams();
   const projectId = searchParams.get('project')?.trim();
   const addAccountHref = `/finaccounts/add${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  const taxesHref = `/books/taxes${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
   const accountDetailHref = (accountId: string) => `/finaccounts/${encodeURIComponent(accountId)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
   const { data: accounts, isLoading: areAccountsLoading } = useProjectBooks();
   const [currentPage, setCurrentPage] = useState(1);
@@ -103,11 +104,12 @@ export default function FinAccountsPage() {
   return (
 
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
               <h1 className="text-3xl font-bold tracking-tight">Your Accounts</h1>
               <p className="text-sm text-muted-foreground">Manage accounts and jump straight into creating a new one.</p>
             </div>
+            <Link href={taxesHref} className="inline-flex h-10 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted">Manage taxes</Link>
         </div>
          <div className="w-full">
             <div className="overflow-hidden rounded-lg border">

@@ -8,6 +8,7 @@ export const DEFAULT_CHART_OF_ACCOUNTS = [
   { code: '2100', name: 'Accounts Payable', category: 'Liabilities' },
   { code: '2200', name: 'Loans Payable', category: 'Liabilities' },
   { code: '2300', name: 'VAT Payable', category: 'Liabilities' },
+  { code: '2400', name: 'Tax Payable', category: 'Liabilities' },
   { code: '2600', name: 'Customer Advances', category: 'Liabilities' },
   { code: '3100', name: 'Share Capital', category: 'Equity' },
   { code: '3300', name: 'Retained Earnings', category: 'Equity' },

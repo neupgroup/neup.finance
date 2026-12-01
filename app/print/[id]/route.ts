@@ -80,6 +80,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const payment = await prisma.transaction.findFirst({ where: { id: transactionId, projectId: access.projectId }, include: { lines: { orderBy: { sortOrder: 'asc' } } } });
     if (!payment) return NextResponse.json({ error: 'Customer payment not found' }, { status: 404 });
     const paymentDetails = payment.details && typeof payment.details === 'object' && !Array.isArray(payment.details) ? payment.details as Record<string, unknown> : {};
+    const paymentItems = Array.isArray(paymentDetails.paymentItems) ? paymentDetails.paymentItems.flatMap((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+      const row = item as Record<string, unknown>;
+      return [{ name: String(row.name ?? ''), quantity: String(row.quantity ?? '1'), unit: typeof row.unit === 'string' ? row.unit : undefined, rate: Number(row.rate ?? 0), amount: Number(row.amount ?? 0) }];
+    }) : [];
     const partyId = typeof paymentDetails.partyId === 'string' ? paymentDetails.partyId : '';
     const customer = partyId ? await prisma.party.findFirst({ where: { id: partyId, projectId: access.projectId }, include: { contacts: true } }) : null;
     const project = await prisma.project.findUnique({ where: { id: access.projectId }, select: { name: true, details: true } });
@@ -111,6 +116,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       taxNumber,
       date: paidDate,
       amount: Number(payment.finalAmount),
+      subtotal: Number(paymentDetails.paymentSubtotal ?? payment.finalAmount),
+      discount: Number(paymentDetails.paymentDiscount ?? 0),
+      tax: Number(paymentDetails.paymentTax ?? 0),
+      taxLabel: typeof paymentDetails.taxLabel === 'string' ? paymentDetails.taxLabel : 'Tax Payable',
+      items: paymentItems.length ? paymentItems : [{ name: payment.title, quantity: '1', rate: Number(payment.finalAmount), amount: Number(payment.finalAmount) }],
       currency: payment.currency,
       formatAmount,
     });

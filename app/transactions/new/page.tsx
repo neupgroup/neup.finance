@@ -23,7 +23,7 @@ import {
 import { useToast } from '@neup/core/hooks/useToast';
 import { Textarea } from '@neup/components/ui/textarea';
 import { useUser } from '@/core/providers/auth';
-import { createTransaction, updateDocumentLifecycle, useDocumentProforma, useParties, useTransactionsList, useProjectBooks, useSelectedProject } from '@/core/hooks/api';
+import { createTransaction, useParties, useTransactionsList, useProjectBooks, useSelectedProject } from '@/core/hooks/api';
 import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Check, Loader } from 'lucide-react';
 import { cn } from '@neup/core/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@neup/components/ui/select';
@@ -45,6 +45,7 @@ import {
   type TransactionSubblockCalculationMode,
   type TransactionSubblockForm,
 } from '@/services/transactions/blocks';
+import CustomerPaymentForm from './customer-payment-form';
 
 type TransactionDirection = 'incoming' | 'outgoing';
 
@@ -82,13 +83,14 @@ const baseTransactionSubblock: TransactionSubblock = {
 
 const nonLedgerSubblockKeys = new Set(['amount', 'final_amount', 'quantity', 'rate']);
 
-// Return today's date in the browser's local timezone for date inputs.
-function getLocalDateInputValue() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+// Route proforma-linked customer payments through their dedicated payment form.
+export default function AddTransactionPage() {
+  const searchParams = useSearchParams();
+  const recordType = searchParams.get('record') ?? searchParams.get('type') ?? '';
+  if (recordType === 'customer-payment') {
+    return <CustomerPaymentForm />;
+  }
+  return <GenericTransactionFormPage />;
 }
 
 function isPersistableTransactionSubblock(subblock: CalculatedTransactionSubblock) {
@@ -135,20 +137,16 @@ type FormErrors = Partial<{
   amountPaid: string;
 }>;
 
-export default function AddTransactionPage() {
+function GenericTransactionFormPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const recordType = searchParams.get('record') ?? searchParams.get('type') ?? '';
-  const sourceDocumentId = searchParams.get('sourceDocumentId')?.trim() ?? '';
   const recordDetails = recordTypeDetails[recordType];
   const isSalesDocument = salesDocumentTypes.has(recordType);
   const isProformaInvoice = recordType === 'proforma-invoice';
-  const isProformaPayment = recordType === 'customer-payment' && Boolean(sourceDocumentId);
   const isIncomeRecord = recordType === 'sales-income' || recordType === 'service-income';
   const projectId = searchParams.get('project')?.trim();
-  const backHref = recordType === 'customer-payment' && sourceDocumentId
-    ? `/documents/${encodeURIComponent(sourceDocumentId)}?type=proforma-invoice${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
-    : isSalesDocument
+  const backHref = isSalesDocument
     ? `/documents?type=${encodeURIComponent(recordType)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`
     : `/transactions${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
   const { toast } = useToast();
@@ -157,7 +155,7 @@ export default function AddTransactionPage() {
   const { data: accounts } = useProjectBooks();
   const { project } = useSelectedProject();
   const { data: transactions } = useTransactionsList();
-  const { proforma: paymentProforma } = useDocumentProforma(recordType === 'customer-payment' && sourceDocumentId ? sourceDocumentId : null);
+
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
   const titleRef = useRef<HTMLInputElement | null>(null);
   const partyFieldRef = useRef<HTMLDivElement | null>(null);
@@ -177,8 +175,6 @@ export default function AddTransactionPage() {
   const [accountId, setAccountId] = useState('');
   const [partyId, setPartyId] = useState('');
   const [amountPaid, setAmountPaid] = useState<number | ''>('');
-  const [paymentMode, setPaymentMode] = useState<'full' | 'partial'>('full');
-  const [incomeKind, setIncomeKind] = useState<'goods' | 'service'>('goods');
   const [dueOn, setDueOn] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -271,22 +267,6 @@ export default function AddTransactionPage() {
     }, [project?.id]);
 
     useEffect(() => {
-      if (!paymentProforma) return;
-      setTitle(`Customer Payment for ${paymentProforma.referenceNumber}`);
-      setDate(getLocalDateInputValue());
-      setPartyId(paymentProforma.customer.id);
-      setTotalAmountCurrency(paymentProforma.currency);
-      setTotalAmount(Number(paymentProforma.total));
-      setAmountPaid(Number(paymentProforma.total));
-      setStatus('paid');
-      setDescription(`Payment for ${paymentProforma.subject}`);
-      const priorIncomeType = paymentProforma.document?.targetRelationships
-        .flatMap((relationship) => relationship.targetDocument.events ?? [])
-        .find((event) => event.type === 'payment_recorded' && (event.data?.incomeType === 'service' || event.data?.incomeType === 'goods'))?.data.incomeType;
-      if (priorIncomeType === 'service' || priorIncomeType === 'goods') setIncomeKind(priorIncomeType);
-    }, [paymentProforma]);
-
-    useEffect(() => {
       if (showDescription) {
         descriptionRef.current?.focus();
       }
@@ -333,10 +313,6 @@ export default function AddTransactionPage() {
       } else if (amountPaid > resolvedTransactionTotal) {
         nextErrors.amountPaid = 'Amount paid cannot exceed the total amount.';
       }
-    }
-
-    if (isProformaPayment && paymentMode === 'partial' && (amountPaid === '' || Number(amountPaid) <= 0 || Number(amountPaid) >= resolvedTransactionTotal)) {
-      nextErrors.amountPaid = 'Enter a partial payment greater than zero and less than the proforma total.';
     }
 
     return nextErrors;
@@ -393,9 +369,7 @@ export default function AddTransactionPage() {
     } else if (status === 'partially_paid') {
         finalAmountPaid = typeof amountPaid === 'number' ? amountPaid : 0;
     }
-    const recordedAmount = isProformaPayment
-      ? paymentMode === 'full' ? resolvedTransactionTotal : Number(amountPaid) || 0
-      : finalAmountPaid || resolvedTransactionTotal;
+    const recordedAmount = finalAmountPaid || resolvedTransactionTotal;
 
     try {
         const newTransaction = {
@@ -405,10 +379,10 @@ export default function AddTransactionPage() {
             partyId: partyId || undefined,
             category: (recordType === 'sales-income' ? 'sales' : recordType === 'service-income' ? 'service' : category) as TransactionCategory,
             transaction_type: transactionType,
-            total_amount: isProformaPayment ? recordedAmount : resolvedTransactionTotal,
-            total_paid: isProformaPayment ? recordedAmount : finalAmountPaid,
-            balance_due: isProformaPayment ? 0 : balanceDue,
-            status: (isProformaPayment ? 'paid' : status) as TransactionStatus,
+            total_amount: resolvedTransactionTotal,
+            total_paid: finalAmountPaid,
+            balance_due: balanceDue,
+            status: status as TransactionStatus,
             date,
             currency: totalAmountCurrency,
             recipient: selectedParty?.name,
@@ -416,7 +390,6 @@ export default function AddTransactionPage() {
             details: recordType ? {
               documentType: recordType,
               ...(isIncomeRecord ? { incomeType: recordType === 'sales-income' ? 'goods' : 'service' } : {}),
-              ...(isProformaPayment ? { proformaId: sourceDocumentId, incomeType: incomeKind } : {}),
             } : undefined,
             userId: user.uid,
         };
@@ -425,7 +398,7 @@ export default function AddTransactionPage() {
           title,
           line_type_id: recordType === 'sales-income' ? 'sales' : recordType === 'service-income' ? 'service' : (category as string) || transactionType,
           currency: totalAmountCurrency,
-          base_amount: direction === 'incoming' ? recordedAmount : -recordedAmount,
+          base_amount: direction === 'incoming' ? resolvedTransactionTotal : -resolvedTransactionTotal,
           fin_account: selectedAccount?.name || selectedParty?.name || 'Transaction',
           fin_book: accountId || undefined,
           reference_type: partyId ? 'party' : undefined,
@@ -448,7 +421,7 @@ export default function AddTransactionPage() {
                   description: describeTransactionSubblock(subblock),
                   line_type_id: getTransactionLineCategory(subblock, resolvedDirection),
                   currency: totalAmountCurrency,
-                  base_amount: isProformaPayment ? recordedAmount : baseAmount,
+                  base_amount: baseAmount,
                   sort_order: index,
                   fin_book: accountId || undefined,
                   fin_account: selectedAccount?.name || selectedParty?.name || 'Transaction subblocks',
@@ -465,12 +438,7 @@ export default function AddTransactionPage() {
             description: `A new transaction for ${totalAmountCurrency} ${saved.final_amount ?? resolvedTransactionTotal} has been successfully added.`,
         });
 
-        if (recordType === 'customer-payment' && sourceDocumentId) {
-          await updateDocumentLifecycle(sourceDocumentId, { action: 'record-payment', transactionId: saved.id });
-          router.push(`/documents/${encodeURIComponent(sourceDocumentId)}?type=proforma-invoice${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`);
-        } else {
-          router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`);
-        }
+        router.push(`/transactions/${encodeURIComponent(saved.id)}${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`);
 
     } catch (error) {
         console.error("Error adding transaction: ", error);
@@ -651,37 +619,6 @@ export default function AddTransactionPage() {
                 </div>
               ) : null}
             </div>
-            {isProformaPayment ? (
-              <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="payment-mode">Payment amount</Label>
-                  <Select value={paymentMode} onValueChange={(value) => {
-                    setPaymentMode(value as 'full' | 'partial');
-                    if (value === 'partial') setAmountPaid('');
-                  }}>
-                    <SelectTrigger id="payment-mode"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="full">Full payment · {paymentProforma?.currency} {Number(paymentProforma?.total ?? 0).toFixed(2)}</SelectItem>
-                      <SelectItem value="partial">Partial payment</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="income-kind">Sale type</Label>
-                  <Select value={incomeKind} onValueChange={(value) => setIncomeKind(value as 'goods' | 'service')}>
-                    <SelectTrigger id="income-kind"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="goods">Goods sold · Sales income</SelectItem><SelectItem value="service">Service provided · Service income</SelectItem></SelectContent>
-                  </Select>
-                </div>
-                {paymentMode === 'partial' ? (
-                  <div ref={setFieldErrorRef('amountPaid')} className="space-y-2 sm:col-span-2">
-                    <Label htmlFor="proforma-payment-amount">Amount received ({paymentProforma?.currency})</Label>
-                    <Input id="proforma-payment-amount" type="number" min="0.01" step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value === '' ? '' : Number(event.target.value))} aria-invalid={Boolean(errors.amountPaid)} />
-                    {errors.amountPaid ? <p className="text-sm font-medium text-destructive">{errors.amountPaid}</p> : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
             <div ref={setFieldErrorRef('date')} className="space-y-2">
               <Label htmlFor="date">Date</Label>
               <DateChoiceInput
@@ -771,7 +708,7 @@ export default function AddTransactionPage() {
                 id="amount"
                 currency={totalAmountCurrency}
                 amount={totalAmount}
-                amountHidden={isSalesDocument || isProformaPayment}
+                amountHidden={isSalesDocument}
                 onCurrencyChange={(value) => {
                   setTotalAmountCurrency(value);
                   clearError('currency');
@@ -971,7 +908,7 @@ export default function AddTransactionPage() {
                 </div>
               </div>
             </div>
-            {!isProformaInvoice && !isProformaPayment ? <div ref={setFieldErrorRef('status')} className="space-y-2">
+            {!isProformaInvoice ? <div ref={setFieldErrorRef('status')} className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Combobox
                 options={transactionStatusOptions}
@@ -1009,7 +946,7 @@ export default function AddTransactionPage() {
               </div>
             )}
 
-            {status === 'partially_paid' && !isProformaPayment && (
+            {status === 'partially_paid' && (
               <div ref={setFieldErrorRef('amountPaid')} className="space-y-2">
                 <Label htmlFor="amount_paid">Amount paid</Label>
                 <CurrencyAmountInput

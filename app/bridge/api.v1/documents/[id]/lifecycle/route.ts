@@ -83,6 +83,15 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       return fail('invalid_customer_payment', 'Select a received payment for this proforma customer and currency.', 400);
     }
     if (priorPaymentTransactionIds.includes(paymentTransaction.id)) return fail('payment_already_linked', 'This payment is already linked to the proforma invoice.', 409);
+    const priorIncomeType = source.targetRelationships
+      .filter((relationship) => relationship.targetDocument.type === 'customer-payment')
+      .flatMap((relationship) => relationship.targetDocument.events)
+      .map((event) => event.data && typeof event.data === 'object' ? (event.data as Record<string, unknown>).incomeType : undefined)
+      .find((value) => value === 'goods' || value === 'service');
+    const incomingIncomeType = paymentDetails.incomeType === 'service' ? 'service' : 'goods';
+    if (priorIncomeType && priorIncomeType !== incomingIncomeType) {
+      return fail('income_type_mismatch', 'All payments for this proforma invoice must use the same goods or service classification.', 400);
+    }
     const priorPayments = priorPaymentTransactionIds.length
       ? await prisma.transaction.findMany({ where: { id: { in: priorPaymentTransactionIds }, projectId: access.projectId }, select: { finalAmount: true, details: true } })
       : [];

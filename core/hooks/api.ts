@@ -134,6 +134,14 @@ export function useProjectChartOfAccounts(projectId?: string) {
   return useQuery<ChartOfAccountOption[]>(endpoint);
 }
 
+export type ProjectTax = { id: string; name: string; rate: number };
+
+// Load the tax definitions configured for the selected project.
+export function useProjectTaxes(projectId?: string) {
+  const endpoint = `/bridge/api.v1/books/taxes${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
+  return useQuery<ProjectTax[]>(endpoint);
+}
+
 export function useFinAccountTransactions(accountId?: string, projectId?: string) {
   const endpoint = accountId
     ? `/bridge/api.v1/books/${encodeURIComponent(accountId)}/transactions${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`
@@ -202,6 +210,14 @@ export async function createFinBook(data: Pick<FinBook, "name" | "type" | "curre
   return requestJson<FinBook>('/bridge/api.v1/books', {
     method: "POST",
     body: JSON.stringify(data),
+  });
+}
+
+// Save the complete tax definition list for the selected project.
+export async function saveProjectTaxes(taxes: ProjectTax[]) {
+  return requestJson<ProjectTax[]>('/bridge/api.v1/books/taxes', {
+    method: 'PUT',
+    body: JSON.stringify({ taxes }),
   });
 }
 
