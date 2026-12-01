@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Plus, Save, Trash2, X } from 'lucide-react';
@@ -14,7 +14,7 @@ import { QuantityUnitUnderlined } from '@/@neup/components/ui/quantity_unit_unde
 import { Label } from '@neup/components/ui/label';
 import { Textarea } from '@neup/components/ui/textarea';
 import { Combobox } from '@/components/ui/combobox';
-import { createDocumentInvoice, createDocumentProforma, createDocumentQuotation, createDocumentSalesOrder, useParties } from '@/core/hooks/api';
+import { createDocumentInvoice, createDocumentProforma, createDocumentQuotation, createDocumentSalesOrder, updateDocumentProforma, useDocumentProforma, useParties } from '@/core/hooks/api';
 import { useToast } from '@neup/core/hooks/useToast';
 
 type QuotationLine = { id: string; product: string; quantity: string; unit: string; rate: string; discount: string; tax: string };
@@ -55,6 +55,8 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
   const { toast } = useToast();
   const { data: parties } = useParties();
   const projectId = searchParams.get('project')?.trim();
+  const editId = type === 'proforma-invoice' ? searchParams.get('edit') : null;
+  const { proforma: editRecord, isLoading: isLoadingEdit } = useDocumentProforma(editId);
   const isQuotation = type === 'quotation';
   const documentLabel = isQuotation ? 'Quotation' : type === 'sales-order' ? 'Sales Order' : type === 'invoice' ? 'Invoice' : 'Proforma Invoice';
   const dateLabel = isQuotation ? 'Expiry Date' : 'Due Date';
@@ -74,6 +76,29 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<QuotationLine[]>([createQuotationLine()]);
   const [isSaving, setIsSaving] = useState(false);
+  useEffect(() => {
+    if (!editRecord) return;
+    setPartyId(editRecord.customer.id);
+    setDate(editRecord.date.slice(0, 10));
+    setExpiryDate(editRecord.dueDate.slice(0, 10));
+    setCurrency(editRecord.currency);
+    setExchangeRate(String(editRecord.exchangeRate));
+    const details = editRecord.details ?? {};
+    setCreditTerm(typeof details.creditTerm === 'string' ? details.creditTerm : '');
+    setNotes(typeof details.notes === 'string' ? details.notes : '');
+    setTerms(typeof details.terms === 'string' ? details.terms : '');
+    setShowTerms(typeof details.terms === 'string' && Boolean(details.terms));
+    setTags(Array.isArray(details.reportingTags) ? details.reportingTags.join(', ') : '');
+    setLines(editRecord.items.map((item) => ({
+      id: item.id,
+      product: item.name,
+      quantity: String(item.quantity),
+      unit: item.unit,
+      rate: String(item.rate),
+      discount: String(item.discountValue),
+      tax: String(item.taxRate),
+    })));
+  }, [editRecord]);
   const totals = useMemo(() => lines.reduce((all, line) => {
     const lineTotals = calculateQuotationLine(line);
     return {
@@ -166,14 +191,16 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
         },
         items: quotationItems,
       };
-      const saved = isQuotation
+      const saved = editId
+        ? await updateDocumentProforma(editId, { ...documentData, dueDate: expiryDate, status: editRecord?.status ?? 'draft' })
+        : isQuotation
         ? await createDocumentQuotation({ ...documentData, expires: expiryDate })
         : type === 'sales-order'
           ? await createDocumentSalesOrder({ ...documentData, dueDate: expiryDate, status: 'confirmed' })
         : type === 'invoice'
           ? await createDocumentInvoice({ ...documentData, dueDate: expiryDate })
           : await createDocumentProforma({ ...documentData, dueDate: expiryDate });
-      toast({ name: 'app', title: `${documentLabel} saved`, description: `${documentLabel} for ${selectedParty.name} has been saved.` });
+      toast({ name: 'app', title: `${documentLabel} ${editId ? 'updated' : 'saved'}`, description: `${documentLabel} for ${selectedParty.name} has been ${editId ? 'updated' : 'saved'}.` });
       router.push(`/documents/${saved.id}?type=${type}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`);
     } catch (error) {
       console.error(`Error saving ${documentLabel.toLowerCase()}:`, error);
@@ -185,10 +212,11 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
 
   return (
     <form onSubmit={saveSalesDocument} className="space-y-7">
+      {isLoadingEdit ? <p className="text-sm text-muted-foreground">Loading proforma invoice…</p> : null}
       <div className="space-y-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">New {documentLabel}</h1>
-          <p className="text-muted-foreground">Create a new {documentLabel.toLowerCase()} for a customer.</p>
+          <h1 className="text-3xl font-bold tracking-tight">{editId ? `Edit ${documentLabel}` : `New ${documentLabel}`}</h1>
+          <p className="text-muted-foreground">{editId ? `Update this ${documentLabel.toLowerCase()}.` : `Create a new ${documentLabel.toLowerCase()} for a customer.`}</p>
         </div>
       </div>
 
@@ -295,7 +323,7 @@ export function SalesDocumentForm({ type }: { type: 'quotation' | 'sales-order' 
         <div className="flex items-center justify-between border-t pt-4">
           <LinkButton href={backHref} type="outlined" variant="primary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back</LinkButton>
           <div className="flex items-center gap-2">
-            <Button htmlType="submit" disabled={isSaving || !selectedParty}><Save className="mr-2 h-4 w-4" />{isSaving ? 'Saving…' : `Save ${documentLabel}`}</Button>
+            <Button htmlType="submit" disabled={isSaving || !selectedParty || isLoadingEdit}><Save className="mr-2 h-4 w-4" />{isSaving ? 'Saving…' : `${editId ? 'Update' : 'Save'} ${documentLabel}`}</Button>
             <LinkButton href={backHref} type="ghost" variant="tertiary" size="icon" aria-label={`Close ${documentLabel.toLowerCase()}`}><X className="h-5 w-5" /></LinkButton>
           </div>
         </div>

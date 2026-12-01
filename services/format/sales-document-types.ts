@@ -1,0 +1,21 @@
+export type SalesDocumentFormatData = {
+  documentTitle: string;
+  subject: string;
+  customer: string;
+  location?: string;
+  phone?: string;
+  address?: string;
+  email?: string;
+  taxNumber?: string;
+  date: string;
+  dueDate: string;
+  items: Array<{ name: string; description?: string | null; quantity: string; rate: number; amount: number }>;
+  currency: string;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  notes?: string;
+  terms?: string;
+  formatAmount: (amount: number, currency: string) => string;
+};

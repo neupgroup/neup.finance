@@ -375,6 +375,16 @@ export function useDocumentProforma(id: string | null) {
   return { ...query, proforma: query.data?.result };
 }
 
+// Update an existing proforma invoice and its item rows.
+export async function updateDocumentProforma(id: string, data: Record<string, unknown>) {
+  const response = await requestJson<{ status: boolean; result?: DocumentProformaRecord; error?: { code: string; description: string } }>(`/bridge/api.v1/documents/proformas/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+  if (!response.status || !response.result) throw new Error(response.error?.description ?? 'Could not update proforma invoice.');
+  return response.result;
+}
+
 export function useDocumentProformas(enabled = true) {
   const query = useQuery<{ status: boolean; result?: DocumentProformaRecord[] }>(enabled ? '/bridge/api.v1/documents/proformas' : null);
   return { ...query, proformas: query.data?.result ?? [] };

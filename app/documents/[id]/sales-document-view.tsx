@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Loader, Printer, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader, Pencil, Printer, XCircle } from 'lucide-react';
 import { Button } from '@neup/components/ui/button';
 import { LinkButton } from '@neup/components/ui/link-button';
 import { useDocumentInvoice, useDocumentProforma, useDocumentQuotation, useDocumentSalesOrder, updateDocumentLifecycle } from '@/core/hooks/api';
@@ -123,6 +123,9 @@ export default function SalesDocumentView({ id, type }: { id: string; type: 'quo
         })}</ul></section> : null}
       </article>
       <section className="flex flex-wrap items-center gap-3 print:hidden">
+        {type === 'proforma-invoice' && !isCanceled ? (
+          <LinkButton href={`/documents/new?type=proforma-invoice&edit=${encodeURIComponent(id)}${projectId ? `&project=${encodeURIComponent(projectId)}` : ''}`} preIcon={<Pencil className="mr-2 h-4 w-4" />}>Edit Proforma Invoice</LinkButton>
+        ) : null}
         <LinkButton href={printHref} target="_blank" preIcon={<Printer className="mr-2 h-4 w-4" />}>View {documentLabel}</LinkButton>
         {type === 'proforma-invoice' && !hasPayment && !isCanceled ? (
           <LinkButton href={paymentHref} preIcon={<ArrowRight className="mr-2 h-4 w-4" />}>Record Customer Payment</LinkButton>

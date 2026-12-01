@@ -58,18 +58,15 @@ export default function DocumentsPage() {
     return `/transactions/new?${params.toString()}`;
   };
 
-  // Keep sales record links scoped to the selected project, with an empty type opening the full list.
+  // Route createable sales documents to their form and other record types to transaction entry.
   const salesDocumentHref = (slug: string) => {
-    if (!slug) {
-      const projectId = searchParams.get('project')?.trim();
-      return `/documents${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`;
-    }
+    if (!['quotation', 'sales-order', 'proforma-invoice', 'invoice'].includes(slug)) return recordHref(slug);
     const params = new URLSearchParams();
     params.set('type', slug);
     const projectId = searchParams.get('project')?.trim();
     if (projectId) params.set('project', projectId);
     const query = params.toString();
-    return `/documents${query ? `?${query}` : ''}`;
+    return `/documents/new${query ? `?${query}` : ''}`;
   };
 
   return (

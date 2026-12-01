@@ -1,90 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import { promisify } from 'node:util';
 import { prisma } from '@neup/core/database/prisma';
 import { canAccess, getProjectAccess } from '@/server/access';
 
-type PdfLine = { text: string; size?: number; bold?: boolean; gap?: number };
-const runFile = promisify(execFile);
-
-// Load Next's generated Outfit font asset so headless Chrome embeds the app font in PDFs.
-async function getOutfitFontDataUrl() {
-  if (process.env.NODE_ENV !== 'development') return null;
-  const cwd = process.cwd();
-  for (const manifestPath of ['.next/dev/server/next-font-manifest.json', '.next/server/next-font-manifest.json']) {
-    try {
-      const manifest = JSON.parse(await readFile(path.join(cwd, manifestPath), 'utf8')) as { app?: Record<string, string[]> };
-      const fontAsset = Object.values(manifest.app ?? {}).flat().find((asset) => asset.endsWith('.woff2'));
-      if (!fontAsset) continue;
-      for (const assetPath of [path.join(cwd, '.next/dev', fontAsset), path.join(cwd, '.next', fontAsset)]) {
-        try {
-          const font = await readFile(/*turbopackIgnore: true*/ assetPath);
-          return `data:font/woff2;base64,${font.toString('base64')}`;
-        } catch {
-          // Try the next build output location.
-        }
-      }
-    } catch {
-      // Try the next Next.js manifest location.
-    }
-  }
-  return null;
-}
-
-// Escape dynamic text before placing it into the HTML print template.
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
-}
+import { createFinanceDocumentPdf, escapeHtml, type PdfLine } from '@/services/format/html-to-pdf';
+import { renderBankTransactionS1 } from '@/services/format/bank-transaction-s1';
+import { renderCustomerPaymentS1 } from '@/services/format/customer-payment-s1';
+import { renderInvoiceS1 } from '@/services/format/invoice-s1';
+import { renderPaymentReceiptS1 } from '@/services/format/payment-receipt-s1';
+import { renderProformaInvoiceS1 } from '@/services/format/proforma-invoice-s1';
+import { renderQuotationS1 } from '@/services/format/quotation-s1';
+import { renderSalesOrderS1 } from '@/services/format/sales-order-s1';
+import type { SalesDocumentFormatData } from '@/services/format/sales-document-types';
 
 // Normalize branding values so saved line breaks do not split words in the PDF header.
 function normalizeBrandingText(value: string) {
   return value.replace(/\s+/g, ' ').trim();
-}
-
-// Render the same branded A4 print sheet style as the app's document preview to PDF.
-async function createPdf(lines: PdfLine[], options: { companyLogo?: string | null; companyName?: string; companyInfo?: string[]; customBody?: string; customHeaderRight?: string } = {}) {
-  const outfitFont = await getOutfitFontDataUrl();
-  const logo = options.companyLogo ? `<img class="logo" src="${escapeHtml(options.companyLogo)}" alt="Company logo" />` : '<div class="logo-mark">N</div>';
-  const infoItems = options.companyInfo ?? [];
-  const companyInfo = infoItems.map((value, index) => `<p${index === infoItems.length - 1 && infoItems.length >= 2 ? ' class="contact-row"' : ''}>${escapeHtml(value)}</p>`).join('');
-  const content = options.customBody ?? lines.slice(1).map((line) => `<p style="font-size:${line.size ?? 15}px;font-weight:${line.bold ? 700 : 400};margin-top:${line.gap ?? 10}px">${escapeHtml(line.text)}</p>`).join('');
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-    @font-face{font-family:Outfit;src:url('${outfitFont ?? ''}') format('woff2');font-style:normal;font-weight:100 900;font-display:block}
-    @page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#e2e8f0;color:#0f172a;font-family:Outfit,ui-sans-serif,system-ui,sans-serif;font-kerning:normal;font-feature-settings:normal;font-synthesis:none;letter-spacing:normal;word-spacing:normal;-webkit-font-smoothing:antialiased}
-    .sheet{width:210mm;min-height:269mm;margin:0 auto;background:#fff;padding:12mm 14mm;box-shadow:0 16px 48px #0f172a22;display:flex;flex-direction:column}
-    header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid #cbd5e1;padding-bottom:16px}.brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;width:calc(100% - 64mm)}.logo{width:52px;height:52px;padding:3px;object-fit:contain;border:1px dotted #64748b;border-radius:4px}.logo-mark{width:52px;height:52px;padding:3px;border:1px dotted #64748b;border-radius:4px;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
-    .company{font-size:15px;font-weight:700;margin:0 0 6px;letter-spacing:normal;line-height:1.3}.company-info{max-width:100%;font-family:Outfit,ui-sans-serif,system-ui,sans-serif;letter-spacing:normal;word-spacing:normal}.company-info p{font-size:15px;font-weight:400;line-height:1.57;color:#64748b;margin:1px 0 0;white-space:normal;word-break:normal;overflow-wrap:normal;letter-spacing:normal}.company-info .contact-row{display:flex;gap:10px;white-space:nowrap}.header-right{text-align:right;font-size:15px;font-weight:400;letter-spacing:normal;line-height:1.2;color:#64748b;min-width:58mm}.header-right strong{display:block;font-size:17px;font-weight:700;line-height:1.2;color:#64748b}.header-right p{font-size:15px;font-weight:400;margin:7px 0 0;line-height:1.2;color:#64748b}.body{padding-top:22px;flex:1;font-size:15px}.body p{font-size:15px;line-height:1.55;margin-bottom:0;white-space:pre-wrap}.body p:first-child{margin-top:0!important}.body.receipt{display:flex;flex-direction:column}.receipt .intro{font-size:15px}.receipt .receipt-lines{font-size:15px;line-height:2}.receipt .value{border-bottom:1px dotted #475569}.receipt .from{margin-top:28px;font-size:15px;line-height:1.8}.receipt .verify{margin-top:auto;padding-top:120px;font-size:15px}.receipt .signature{width:230px;border-top:1px solid #334155;margin-top:34px;padding-top:6px}.receipt .partyline{display:block}
-    .record-summary{border:1px solid #cbd5e1;border-radius:8px;padding:18px 20px;background:#f8fafc}.record-summary .eyebrow{font-size:13px;color:#64748b;margin:0 0 4px}.record-summary .amount{font-size:25px;font-weight:700;line-height:1.3;margin:0}.record-summary .flow{font-size:14px;color:#64748b;margin:7px 0 0}.record-section-title{font-size:16px;font-weight:600;margin:26px 0 10px}.record-table{width:100%;border-collapse:collapse;font-size:15px}.record-table th,.record-table td{padding:10px 12px;border:1px solid #cbd5e1;text-align:left;vertical-align:top}.record-table th{width:34%;font-weight:500;color:#64748b;background:#f8fafc}.totals-table{width:48%;margin:16px 0 0 auto}.totals-table th,.totals-table td{text-align:right}.totals-table th{width:auto}.sales-document-details p{line-height:1.2;margin:0 0 3px}.sales-document-details .details-break{margin-top:14px}
-    @media print{body{background:#fff}.sheet{margin:0;box-shadow:none;width:100%;min-height:269mm;padding:0}}
-  </style></head><body><article class="sheet"><header><div class="brand">${logo}<div><h1 class="company">${escapeHtml(options.companyName ?? lines[0]?.text ?? 'Company')}</h1><div class="company-info">${companyInfo}</div></div></div>${options.customHeaderRight ? `<div class="header-right">${options.customHeaderRight}</div>` : ''}</header><main class="body ${options.customBody ? 'receipt' : ''}">${content}</main></article></body></html>`;
-  const directory = await mkdtemp(path.join(tmpdir(), 'finance-document-'));
-  const htmlPath = path.join(directory, 'document.html');
-  const pdfPath = path.join(directory, 'document.pdf');
-  await writeFile(htmlPath, html, 'utf8');
-  try {
-    const executables = process.env.CHROME_BIN
-      ? [process.env.CHROME_BIN]
-      : process.platform === 'darwin'
-        ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'chromium']
-        : process.platform === 'win32'
-          ? ['chrome']
-          : ['chromium', 'google-chrome', 'google-chrome-stable', 'chromium-browser'];
-    let lastError: unknown;
-    for (const executable of executables) {
-      try {
-        await runFile(executable, ['--headless', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${pdfPath}`, `file://${htmlPath}`], { timeout: 30000, maxBuffer: 1024 * 1024 });
-        return new Uint8Array(await readFile(pdfPath));
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError ?? new Error('Chrome was not available for PDF rendering');
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
 }
 
 // Format a value as a currency amount for the printable document.
@@ -137,14 +67,59 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   let customBody: string | undefined;
   let customHeaderRight: string | undefined;
   const salesDocumentTypes = ['quotation', 'sales-order', 'proforma-invoice', 'invoice'];
+  if (type === 'customer-payment') {
+    const paymentDocument = await prisma.document.findFirst({ where: { id, projectId: access.projectId, type }, include: { events: { orderBy: { createdAt: 'desc' } } } });
+    const paymentEvent = paymentDocument?.events.find((event) => typeof event.data === 'object' && event.data !== null && 'transactionId' in event.data);
+    const transactionId = paymentEvent?.data && typeof paymentEvent.data === 'object' && 'transactionId' in paymentEvent.data ? String(paymentEvent.data.transactionId) : '';
+    if (!transactionId) return NextResponse.json({ error: 'Customer payment not found' }, { status: 404 });
+    const payment = await prisma.transaction.findFirst({ where: { id: transactionId, projectId: access.projectId }, include: { lines: { orderBy: { sortOrder: 'asc' } } } });
+    if (!payment) return NextResponse.json({ error: 'Customer payment not found' }, { status: 404 });
+    const paymentDetails = payment.details && typeof payment.details === 'object' && !Array.isArray(payment.details) ? payment.details as Record<string, unknown> : {};
+    const partyId = typeof paymentDetails.partyId === 'string' ? paymentDetails.partyId : '';
+    const customer = partyId ? await prisma.party.findFirst({ where: { id: partyId, projectId: access.projectId }, include: { contacts: true } }) : null;
+    const project = await prisma.project.findUnique({ where: { id: access.projectId }, select: { name: true, details: true } });
+    const branding = project?.details && typeof project.details === 'object' && 'branding' in project.details ? (project.details as { branding?: Record<string, unknown> }).branding : undefined;
+    companyName = normalizeBrandingText(project?.name || 'Company');
+    companyLogo = typeof branding?.logo === 'string' ? branding.logo : null;
+    companyInfo = [
+      ...(typeof branding?.panNumber === 'string' ? [`${typeof branding.taxType === 'string' ? branding.taxType : 'PAN'}: ${branding.panNumber}`] : []),
+      ...(typeof branding?.location === 'string' ? [normalizeBrandingText(branding.location)] : []),
+      ...([branding?.phone, branding?.email].some((entry) => typeof entry === 'string' && entry.trim()) ? [[branding?.phone, branding?.email].filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map(normalizeBrandingText).join(' | ')] : []),
+    ];
+    const contacts = customer?.contacts ?? [];
+    const location = contacts.find((contact) => contact.type === 'location')?.value;
+    const address = contacts.find((contact) => contact.type === 'address')?.value;
+    const phone = contacts.find((contact) => contact.type === 'phone')?.value;
+    const email = contacts.find((contact) => contact.type === 'email')?.value;
+    const taxInfo = customer?.taxinfo && typeof customer.taxinfo === 'object' && !Array.isArray(customer.taxinfo) ? customer.taxinfo as Record<string, unknown> : {};
+    const taxNumber = typeof taxInfo.taxNumber === 'string' ? `${typeof taxInfo.taxType === 'string' ? taxInfo.taxType : 'PAN'}: ${taxInfo.taxNumber}` : '';
+    const title = 'Customer Payment';
+    const paidDate = payment.transactionDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    customHeaderRight = `<strong>NO. ${escapeHtml(payment.referenceNumber || payment.id)}</strong>`;
+    customBody = renderCustomerPaymentS1({
+      subject: payment.title,
+      customer: customer?.name || 'Customer',
+      location,
+      phone,
+      address,
+      email,
+      taxNumber,
+      date: paidDate,
+      amount: Number(payment.finalAmount),
+      currency: payment.currency,
+      formatAmount,
+    });
+    lines.push({ text: title });
+    lines.push({ text: payment.title });
+  }
   if (salesDocumentTypes.includes(type)) {
     const document = await prisma.document.findFirst({
       where: { id, projectId: access.projectId, type },
       include: {
-        quotation: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
-        salesOrder: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
-        proforma: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
-        invoice: { include: { customer: true, items: { orderBy: { sortIndex: 'asc' } } } },
+        quotation: { include: { customer: { include: { contacts: true } }, items: { orderBy: { sortIndex: 'asc' } } } },
+        salesOrder: { include: { customer: { include: { contacts: true } }, items: { orderBy: { sortIndex: 'asc' } } } },
+        proforma: { include: { customer: { include: { contacts: true } }, items: { orderBy: { sortIndex: 'asc' } } } },
+        invoice: { include: { customer: { include: { contacts: true } }, items: { orderBy: { sortIndex: 'asc' } } } },
       },
     });
     const salesRecord = type === 'quotation' ? document?.quotation
@@ -167,7 +142,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
         : []),
     ];
     const documentTitle = type.replaceAll('-', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
-    customHeaderRight = `<strong>${escapeHtml(documentTitle)}</strong><p>${escapeHtml(salesRecord.date.toLocaleDateString())}</p>`;
+    customHeaderRight = `<strong>NO. ${escapeHtml(salesRecord.referenceNumber)}</strong>`;
     const details = salesRecord.details && typeof salesRecord.details === 'object' && !Array.isArray(salesRecord.details)
       ? salesRecord.details as Record<string, unknown>
       : {};
@@ -175,7 +150,48 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const money = (amount: number, currency: string) => formatAmount(amount, currency);
     const currency = salesRecord.currency;
     const deadline = 'expires' in salesRecord ? salesRecord.expires : salesRecord.dueDate;
-    customBody = `<div class="sales-document-details"><p><strong>${escapeHtml(salesRecord.subject)}</strong></p><p>Reference: ${escapeHtml(salesRecord.referenceNumber)}</p><p>Date: ${escapeHtml(salesRecord.date.toLocaleDateString())}</p><p>${type === 'quotation' ? 'Expires' : 'Due date'}: ${escapeHtml(deadline.toLocaleDateString())}</p><p>Status: ${escapeHtml(salesRecord.status)}</p><p class="details-break">Customer: ${escapeHtml(salesRecord.customer.name)}</p></div><table class="record-table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${salesRecord.items.map((item) => `<tr><td>${escapeHtml(item.name)}${item.description ? `<br>${escapeHtml(item.description)}` : ''}</td><td>${escapeHtml(`${item.quantity} ${item.unit}`)}</td><td>${escapeHtml(money(Number(item.rate), currency))}</td><td>${escapeHtml(money(Number(item.amount), currency))}</td></tr>`).join('')}</tbody></table><table class="record-table totals-table"><tbody><tr><th>Subtotal</th><td>${escapeHtml(money(Number(salesRecord.subtotal), currency))}</td></tr><tr><th>Discount</th><td>${escapeHtml(money(Number(salesRecord.discountAmount), currency))}</td></tr><tr><th>Tax</th><td>${escapeHtml(money(Number(salesRecord.taxTotal), currency))}</td></tr><tr><th>Total</th><td><strong>${escapeHtml(money(Number(salesRecord.total), currency))}</strong></td></tr></tbody></table>${description(details.notes) ? `<h2 class="record-section-title">Notes</h2><p>${escapeHtml(description(details.notes))}</p>` : ''}${description(details.terms) ? `<h2 class="record-section-title">Terms and Conditions</h2><p>${escapeHtml(description(details.terms))}</p>` : ''}`;
+    const contacts = salesRecord.customer.contacts;
+    const location = contacts.find((contact) => contact.type === 'location')?.value;
+    const address = contacts.find((contact) => contact.type === 'address')?.value;
+    const phone = contacts.find((contact) => contact.type === 'phone')?.value;
+    const email = contacts.find((contact) => contact.type === 'email')?.value;
+    const taxInfo = salesRecord.customer.taxinfo && typeof salesRecord.customer.taxinfo === 'object' && !Array.isArray(salesRecord.customer.taxinfo) ? salesRecord.customer.taxinfo as Record<string, unknown> : {};
+    const taxNumber = typeof taxInfo.taxNumber === 'string' ? `${typeof taxInfo.taxType === 'string' ? taxInfo.taxType : 'PAN'}: ${taxInfo.taxNumber}` : '';
+    const subject = salesRecord.subject.replace(new RegExp(`^${documentTitle}\\s+for\\s+`, 'i'), '');
+    const salesDocumentData: SalesDocumentFormatData = {
+      documentTitle,
+      subject,
+      customer: salesRecord.customer.name,
+      location,
+      phone,
+      address,
+      email,
+      taxNumber,
+      date: salesRecord.date.toLocaleDateString(),
+      dueDate: deadline.toLocaleDateString(),
+      items: salesRecord.items.map((item) => ({
+        name: item.name,
+        description: item.description,
+        quantity: `${item.quantity} ${item.unit}`,
+        rate: Number(item.rate),
+        amount: Number(item.quantity) * Number(item.rate),
+      })),
+      currency,
+      subtotal: Number(salesRecord.subtotal),
+      discount: Number(salesRecord.discountAmount),
+      tax: Number(salesRecord.taxTotal),
+      total: Number(salesRecord.total),
+      notes: typeof details.notes === 'string' ? details.notes : undefined,
+      terms: typeof details.terms === 'string' ? details.terms : undefined,
+      formatAmount: money,
+    };
+    customBody = type === 'quotation'
+      ? renderQuotationS1(salesDocumentData)
+      : type === 'sales-order'
+        ? renderSalesOrderS1(salesDocumentData)
+        : type === 'proforma-invoice'
+          ? renderProformaInvoiceS1(salesDocumentData)
+          : renderInvoiceS1(salesDocumentData);
     lines.push({ text: companyName });
     lines.push({ text: documentTitle });
     lines.push({ text: salesRecord.subject });
@@ -226,14 +242,37 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       const paymentMethod = detailText(['paymentMethod', 'payment_method', 'method', 'channel']);
       const reference = detailText(['reference', 'referenceNumber', 'reference_number', 'externalReference']);
       const status = record.status === 'active' ? 'Completed' : record.status === 'reviewRequired' ? 'Review Required' : 'Draft';
-      customBody = `<section class="record-summary"><p class="eyebrow">TRANSACTION AMOUNT</p><p class="amount">${escapeHtml(amount)}</p><p class="flow">${record.direction === 'in' ? 'Money In' : 'Money Out'} · ${escapeHtml(record.finAccount.name)}</p></section><h2 class="record-section-title">More Information</h2><table class="record-table"><tbody><tr><th>Transaction ID</th><td>${escapeHtml(id)}</td></tr><tr><th>Transaction date</th><td>${escapeHtml(date)}</td></tr><tr><th>Account</th><td>${escapeHtml(record.finAccount.name)}</td></tr><tr><th>Counterparty</th><td>${escapeHtml(partyName)}</td></tr><tr><th>Payment method</th><td>${escapeHtml(paymentMethod)}</td></tr><tr><th>Reference</th><td>${escapeHtml(reference)}</td></tr><tr><th>Category</th><td>${escapeHtml(category)}</td></tr><tr><th>Status</th><td>${escapeHtml(status)}</td></tr></tbody></table>`;
+      customBody = renderBankTransactionS1({
+        amount,
+        direction: record.direction === 'in' ? 'Money In' : 'Money Out',
+        account: record.finAccount.name,
+        id,
+        date,
+        counterparty: partyName,
+        paymentMethod,
+        reference,
+        category,
+        status,
+      });
     } else if (type === 'receipt_voucher') {
-      const dotted = (value: string) => `<span class="value">${escapeHtml(value)}</span>`;
       const words = amountInWords(Number(record.amount));
       const accountMethod = record.finAccount.type === 'Bank' ? 'Bank Payment' : record.finAccount.type;
       const tax = record.party?.taxinfo && typeof record.party.taxinfo === 'object' ? record.party.taxinfo as Record<string, unknown> : {};
       customHeaderRight = `<strong>Receipt Voucher</strong><p>${escapeHtml(date)}</p><p>Reference: ${escapeHtml(id)}</p>`;
-      customBody = `<p class="intro">Received a sum of:</p><div class="receipt-lines"><div>${dotted(`${record.currency === 'NPR' ? 'NRS' : record.currency} ${words} only (${amount})`)}</div><div><strong>On</strong> ${dotted(date)}</div><div><strong>For</strong> ${dotted(record.title)}</div></div><div class="from"><strong>From:</strong><div class="partyline">${dotted(partyName)} by ${dotted(accountMethod)}</div>${typeof tax.taxNumber === 'string' ? `<div>${escapeHtml(String(tax.taxType || 'PAN'))}: ${dotted(tax.taxNumber)}</div>` : ''}${(record.party?.contacts ?? []).map((contact) => `<div>${dotted(`${contact.type}: ${contact.value}`)}</div>`).join('')}</div><div class="verify">${record.finAccount.type === 'Cash' ? `<div>Received by: ${escapeHtml(accountProfile?.displayName || '________________')}</div>` : ''}<div><strong>Verified by:</strong> ${escapeHtml(accountProfile?.displayName || '________________')}</div><div class="signature">Signature</div></div>`;
+      customBody = renderPaymentReceiptS1({
+        amountInWords: words,
+        amount,
+        currency: record.currency,
+        date,
+        title: record.title,
+        partyName,
+        paymentMethod: accountMethod,
+        taxType: typeof tax.taxType === 'string' ? tax.taxType : undefined,
+        taxNumber: typeof tax.taxNumber === 'string' ? tax.taxNumber : undefined,
+        contacts: (record.party?.contacts ?? []).map((contact) => `${contact.type}: ${contact.value}`),
+        cashAccount: record.finAccount.type === 'Cash',
+        accountName: accountProfile?.displayName || '________________',
+      });
       lines.push({ text: 'Receipt Voucher', size: 16, bold: true, gap: 36 });
       lines.push({ text: `Reference: ${id}` });
       lines.push({ text: date });
@@ -260,7 +299,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       lines.push({ text: 'Authorized by: ________________________________________', gap: 180 });
       lines.push({ text: 'Signature: _____________________________________________' });
     }
-  } else if (!salesDocumentTypes.includes(type)) {
+  } else if (!salesDocumentTypes.includes(type) && type !== 'customer-payment') {
     const record = await prisma.transaction.findFirst({ where: { id, projectId: access.projectId }, include: { lines: true, project: true } });
     if (!record) return NextResponse.json({ error: 'Transaction not found' }, { status: 404 });
     const documentTitle = type.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
@@ -275,7 +314,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     for (const item of record.lines) lines.push({ text: `${item.title}: ${formatAmount(Number(item.baseAmount), item.currency)}` });
   }
 
-  const pdf = await createPdf(lines, { companyLogo, companyName, companyInfo, customBody, customHeaderRight });
+  const pdf = await createFinanceDocumentPdf(lines, { companyLogo, companyName, companyInfo, customBody, customHeaderRight });
   return new NextResponse(pdf, {
     status: 200,
     headers: {
