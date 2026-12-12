@@ -7,6 +7,7 @@ import { Badge } from '@neup/components/ui/badge';
 import { LinkButton } from '@neup/components/ui/link-button';
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { useDocumentInvoices, useDocumentProformas, useDocumentQuotations, useDocumentSalesOrders, useTransactionsList } from '@/core/hooks/api';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 const documentTypes = [
   ['quotation', 'Quotation'],
@@ -124,12 +125,10 @@ function withProject(href: string, projectId: string | null) {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-// Show placeholder rows that match the document list while its records load.
-function DocumentListSkeleton() {
+// Render document card placeholders while records load.
+function DocumentListSkeletonContent() {
   return (
-    <div className="overflow-hidden divide-y rounded-lg border" aria-label="Loading documents" aria-busy="true">
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="flex items-center justify-between gap-4 bg-card p-4">
+    <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <Skeleton className="h-5 w-5 shrink-0" />
             <div className="min-w-0 space-y-2">
@@ -145,9 +144,25 @@ function DocumentListSkeleton() {
             <Skeleton className="h-5 w-24" />
             <Skeleton className="h-4 w-4" />
           </div>
-        </div>
-      ))}
     </div>
+  );
+}
+
+// Render the document creation link with the same content layout as document rows.
+function AddDocumentCard({ href }: { href: string }) {
+  return (
+    <Link href={href} className="flex items-center justify-between gap-4">
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <FilePlus2 className="h-5 w-5 text-muted-foreground" />
+        </span>
+        <span className="min-w-0">
+          <span className="truncate font-medium">Add document</span>
+          <span className="block text-sm text-muted-foreground">Choose a sales, purchase, or accounting record to create.</span>
+        </span>
+      </span>
+      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </Link>
   );
 }
 
@@ -272,28 +287,24 @@ export default function SalesDocumentsPage() {
         ))}
       </nav>
 
-      <Link href={withProject('/documents/add', projectId)} className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40">
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="rounded-full bg-muted p-2"><Plus className="h-5 w-5 text-muted-foreground" /></span>
-          <span className="min-w-0">
-            <span className="block font-semibold">Add document</span>
-            <span className="block text-sm text-muted-foreground">Choose a sales, purchase, or accounting record to create.</span>
-          </span>
-        </span>
-        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-      </Link>
-
       {isLoading ? (
-        <DocumentListSkeleton />
+        <CardGroup aria-label="Documents" aria-busy="true">
+          <CardGroupItem><AddDocumentCard href={withProject('/documents/add', projectId)} /></CardGroupItem>
+          {Array.from({ length: 4 }, (_, index) => (
+            <CardGroupItem key={index}><DocumentListSkeletonContent /></CardGroupItem>
+          ))}
+        </CardGroup>
       ) : displayedItems.length ? (
-        <div className="overflow-hidden divide-y rounded-lg border">
+        <CardGroup>
+          <CardGroupItem><AddDocumentCard href={withProject('/documents/add', projectId)} /></CardGroupItem>
           {displayedItems.map((item) => {
             const label = documentTypes.find(([value]) => value === item.type)?.[1] ?? 'Document';
             const detailsHref = withProject(item.href, projectId);
             const DocumentTypeIcon = getDocumentTypeIcon(item.type);
 
             return (
-              <Link key={`${item.type}-${item.id}`} href={detailsHref} className="flex items-center justify-between gap-4 bg-card p-4 transition-colors hover:bg-muted/50">
+              <CardGroupItem key={`${item.type}-${item.id}`}>
+                <Link href={detailsHref} className="flex items-center justify-between gap-4">
                 <span className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                     <DocumentTypeIcon className="h-5 w-5 text-muted-foreground" />
@@ -310,17 +321,21 @@ export default function SalesDocumentsPage() {
                   {formatDocumentAmount(item.amount, item.currency)}
                   <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                 </span>
-              </Link>
+                </Link>
+              </CardGroupItem>
             );
           })}
-        </div>
+        </CardGroup>
       ) : (
-        <div className="rounded-lg border border-dashed px-6 py-12 text-center">
-          <ReceiptText className="mx-auto h-8 w-8 text-muted-foreground" />
-          <h2 className="mt-3 font-semibold">No {selectedType ? `${selectedType[1].toLowerCase()} records` : 'documents'} yet</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Create a {selectedType ? selectedType[1].toLowerCase() : 'document'} to see it here.</p>
-          <LinkButton href={newHref} className="mt-4" preIcon={<Plus className="mr-2 h-4 w-4" />}>{newLabel}</LinkButton>
-        </div>
+        <CardGroup>
+          <CardGroupItem><AddDocumentCard href={withProject('/documents/add', projectId)} /></CardGroupItem>
+          <CardGroupItem className="text-center">
+            <ReceiptText className="mx-auto h-8 w-8 text-muted-foreground" />
+            <h2 className="mt-3 font-semibold">No {selectedType ? `${selectedType[1].toLowerCase()} records` : 'documents'} yet</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Create a {selectedType ? selectedType[1].toLowerCase() : 'document'} to see it here.</p>
+            <LinkButton href={newHref} className="mt-4" preIcon={<Plus className="mr-2 h-4 w-4" />}>{newLabel}</LinkButton>
+          </CardGroupItem>
+        </CardGroup>
       )}
     </main>
   );

@@ -14,7 +14,6 @@ import { ArrowLeft, Paperclip, PlusCircle, Loader, Printer } from 'lucide-react'
 import Link from 'next/link';
 import { Button } from '@neup/components/ui/button';
 import { LinkButton } from '@neup/components/ui/link-button';
-import { Separator } from '@neup/components/ui/separator';
 import { cn } from '@neup/core/utils';
 import { Input } from '@neup/components/ui/input';
 import { Label } from '@neup/components/ui/label';
@@ -22,7 +21,8 @@ import { Textarea } from '@neup/components/ui/textarea';
 import { Combobox } from '@/components/ui/combobox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@neup/components/ui/table';
 import { useToast } from '@neup/core/hooks/useToast';
-import { Card } from '@neup/components/ui/card';
+import { Skeleton } from '@neup/components/ui/skeleton';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 import { addTransactionLine, useTransactionById, useTransactionLines, useProjectBooks } from '@/core/hooks/api';
 
 function DetailItem({ label, value, className }: { label: string; value?: React.ReactNode, className?: string }) {
@@ -106,7 +106,7 @@ function AddLineItemForm({ transactionId, currency, accountOptions, onAddLine }:
     }
 
     return (
-        <form onSubmit={handleSubmit} className="grid gap-6 p-4 border rounded-lg mt-4">
+        <form onSubmit={handleSubmit} className="mt-4 grid gap-6 rounded-2xl bg-muted/30 p-4">
             <h3 className="text-lg font-semibold">Add New Line Item</h3>
             <div className="grid md:grid-cols-2 gap-4">
                 <div className="grid gap-2">
@@ -185,25 +185,27 @@ export default function TransactionDetailPage() {
 
   if (isLoading) {
       return (
-
-              <div className="flex justify-center items-center h-full">
-                  <Loader className="h-8 w-8 animate-spin" />
-              </div>
-
-      )
+        <CardGroup aria-label="Loading transaction" aria-busy="true">
+          {[0, 1, 2].map((item) => (
+            <CardGroupItem key={item}>
+              <div className="mb-4 flex items-center justify-between gap-4"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-32" /></div>
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="mt-6 h-28 w-full" />
+            </CardGroupItem>
+          ))}
+        </CardGroup>
+      );
   }
 
   if (!transaction) {
     return (
-
-        <div className="flex flex-col items-center justify-center text-center">
-            <Card className="w-full max-w-md p-6">
-                 <p className="text-lg font-semibold">Transaction not found.</p>
-                <p className="text-muted-foreground mb-4">The transaction you are looking for does not exist.</p>
-                <LinkButton href="/transactions" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to Transactions</LinkButton>
-            </Card>
-        </div>
-
+      <CardGroup>
+        <CardGroupItem className="mx-auto max-w-md text-center">
+          <p className="text-lg font-semibold">Transaction not found.</p>
+          <p className="mb-4 text-muted-foreground">The transaction you are looking for does not exist.</p>
+          <LinkButton href="/transactions" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Back to Transactions</LinkButton>
+        </CardGroupItem>
+      </CardGroup>
     );
   }
 
@@ -217,52 +219,47 @@ export default function TransactionDetailPage() {
                 </Button>
             </div>
 
-            <div className="space-y-4">
+            <CardGroup className="gap-3">
+              <CardGroupItem>
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">{formatDate(transaction.date)}</p>
                     <h1 className="text-3xl font-bold tracking-tight">{transaction.title}</h1>
-                    {transaction.description && <p className="text-muted-foreground mt-1">{transaction.description}</p>}
+                    {transaction.description && <p className="mt-1 text-muted-foreground">{transaction.description}</p>}
                   </div>
-
-                <p className={cn("text-4xl font-bold tracking-tight", isCredit(transaction.transaction_type) ? 'text-chart-2' : 'text-foreground')}>{formatCurrency(transaction.total_amount, transaction.currency)}</p>
-
-                <Separator />
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <DetailItem label="Status" value={<Badge variant="outline" className="capitalize">{transaction.status.replace('_', ' ')}</Badge>} />
-                    <DetailItem label="Category" value={transaction.category} />
-                    <DetailItem label="Direction" value={getTransactionDirection(transaction.transaction_type)} />
-                    <DetailItem label="Account" value={transaction.accountId} />
-                    <DetailItem label="Party" value={partyLabel} />
-                    <DetailItem label="Due On" value={formatDate(transaction.due_on)} />
+                  <p className={cn("text-3xl font-bold tracking-tight", isCredit(transaction.transaction_type) ? 'text-chart-2' : 'text-foreground')}>{formatCurrency(transaction.total_amount, transaction.currency)}</p>
                 </div>
+              </CardGroupItem>
 
-                {(transaction.balance_due > 0) && (
-                    <>
-                        <Separator />
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 items-start">
-                            <DetailItem label="Amount Paid" value={formatCurrency(transaction.total_paid, transaction.currency)} />
-                            <DetailItem label="Balance Due" value={<span className="text-destructive font-semibold">{formatCurrency(transaction.balance_due, transaction.currency)}</span>} />
-                        </div>
-                    </>
-                )}
+              <CardGroupItem className="space-y-6">
+                <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+                  <DetailItem label="Status" value={<Badge variant="outline" className="capitalize">{transaction.status.replace('_', ' ')}</Badge>} />
+                  <DetailItem label="Category" value={transaction.category} />
+                  <DetailItem label="Direction" value={getTransactionDirection(transaction.transaction_type)} />
+                  <DetailItem label="Account" value={transaction.accountId} />
+                  <DetailItem label="Party" value={partyLabel} />
+                  <DetailItem label="Due On" value={formatDate(transaction.due_on)} />
+                </div>
+                {transaction.balance_due > 0 ? (
+                  <div className="grid grid-cols-2 items-start gap-6 md:grid-cols-3">
+                    <DetailItem label="Amount Paid" value={formatCurrency(transaction.total_paid, transaction.currency)} />
+                    <DetailItem label="Balance Due" value={<span className="font-semibold text-destructive">{formatCurrency(transaction.balance_due, transaction.currency)}</span>} />
+                  </div>
+                ) : null}
+                {transaction.reference_document ? (
+                  <DetailItem
+                    label="Attachment"
+                    value={
+                      <Link href={typeof transaction.reference_document === 'string' ? transaction.reference_document : '#'} target="_blank" className="flex items-center gap-2 text-primary hover:underline">
+                        <Paperclip className="h-4 w-4" />
+                        <span>Attachment</span>
+                      </Link>
+                    }
+                  />
+                ) : null}
+              </CardGroupItem>
 
-                {transaction.reference_document && (
-                    <>
-                        <Separator />
-                        <DetailItem 
-                            label="Attachment" 
-                            value={
-                                <Link href={typeof transaction.reference_document === 'string' ? transaction.reference_document : '#'} target="_blank" className="flex items-center gap-2 text-primary hover:underline">
-                                    <Paperclip className="h-4 w-4" />
-                                    <span>Attachment</span>
-                                </Link>
-                            }
-                        />
-                    </>
-                )}
-                 <Separator />
-
+              <CardGroupItem>
                 <div>
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-2xl font-bold">Line Items</h2>
@@ -274,7 +271,7 @@ export default function TransactionDetailPage() {
 
                     {showAddLineForm && <AddLineItemForm transactionId={id} currency={transaction.currency} accountOptions={accountOptions} onAddLine={handleAddLine} />}
 
-                    <div className="mt-4 border rounded-lg">
+                    <div className="mt-4 overflow-x-auto rounded-md bg-background/60">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -303,7 +300,7 @@ export default function TransactionDetailPage() {
                         </Table>
                     </div>
                 </div>
-                <div className="flex flex-wrap justify-start gap-2 border-t pt-4">
+                <div className="mt-5 flex flex-wrap justify-start gap-2">
                     <Link href={`/print/${encodeURIComponent(id)}?type=${isCredit(transaction.transaction_type) ? 'payment_receipt' : 'payment_voucher'}`} target="_blank">
                       <Button><Printer className="mr-2 h-4 w-4" />Print document</Button>
                     </Link>
@@ -316,7 +313,8 @@ export default function TransactionDetailPage() {
                       </Link>
                     ))}
                 </div>
-            </div>
+              </CardGroupItem>
+            </CardGroup>
         </div>
 
   );

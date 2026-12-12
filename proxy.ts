@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Every other page requires a project.
-  const project = searchParams.get('project')?.trim();
+  const project = searchParams.get('book')?.trim();
 
   if (!project) {
     const switchUrl = new URL(withAppBasePath('/switch'), request.url);

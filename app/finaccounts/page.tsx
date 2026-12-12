@@ -19,8 +19,8 @@ import { cn } from '@neup/core/utils';
 import { Pagination, PaginationContent, PaginationItem, PaginationPrevious, PaginationNext, PaginationLink } from '@/components/ui/pagination';
 import { useFinAccountTransactions, useProjectBooks } from '@/core/hooks/api';
 import Link from 'next/link';
-import { stackedCardClassName } from '@/components/ui/stacked-card';
 import { StackedEmptyStateRow } from '@/components/ui/stacked-empty-state';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 const accountTypeIcons = {
   Bank: <Landmark className="h-5 w-5 text-muted-foreground" />,
@@ -60,9 +60,10 @@ function AccountBalance({ accountId, currency, fallbackBalance }: { accountId: s
   );
 }
 
-function AccountCardSkeleton({ className = '' }: { className?: string }) {
+// Keep account loading rows aligned with the account card group.
+function AccountCardSkeleton() {
   return (
-    <div className={`flex items-center justify-between bg-card p-4 ${className}`}>
+    <div className="flex items-center justify-between p-4">
       <div className="flex items-center gap-4">
         <Skeleton className="h-10 w-10 rounded-full" />
         <div className="space-y-2">
@@ -93,8 +94,6 @@ export default function FinAccountsPage() {
 
   const totalPages = Math.ceil((accounts?.length || 0) / ITEMS_PER_PAGE);
   const paginatedAccounts = accounts?.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE) || [];
-  const stackedTotal = paginatedAccounts.length > 0 ? paginatedAccounts.length + 1 : 2;
-
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -112,11 +111,10 @@ export default function FinAccountsPage() {
             <Link href={taxesHref} className="inline-flex h-10 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted">Manage taxes</Link>
         </div>
          <div className="w-full">
-            <div className="overflow-hidden rounded-lg border">
               {areAccountsLoading ? (
-                <div className="divide-y">
-                  <Link href={addAccountHref} className="block">
-                    <div className={stackedCardClassName(0, 4, 'flex items-center justify-between p-4')}>
+                <CardGroup aria-label="Loading accounts" aria-busy="true">
+                  <CardGroupItem className="p-0">
+                    <Link href={addAccountHref} className="flex items-center justify-between p-4">
                       <div className="flex items-center gap-4">
                         <div className="rounded-full bg-muted p-2">
                           <PlusCircle className="h-5 w-5 text-muted-foreground" />
@@ -129,16 +127,14 @@ export default function FinAccountsPage() {
                       <Button type="ghost" variant="tertiary" size="icon" className="shrink-0">
                         <PlusCircle className="h-5 w-5" />
                       </Button>
-                    </div>
-                  </Link>
-                  <AccountCardSkeleton className="border-b border-border" />
-                  <AccountCardSkeleton className="border-b border-border" />
-                  <AccountCardSkeleton className="border-b-0 rounded-b-lg" />
-                </div>
+                    </Link>
+                  </CardGroupItem>
+                  {[0, 1, 2].map(item => <CardGroupItem key={item} className="p-0"><AccountCardSkeleton /></CardGroupItem>)}
+                </CardGroup>
               ) : (
-                <div className="divide-y">
-                  <Link href={addAccountHref} className="block">
-                    <div className={stackedCardClassName(0, stackedTotal, 'flex items-center justify-between p-4')}>
+                <CardGroup>
+                  <CardGroupItem className="p-0">
+                    <Link href={addAccountHref} className="flex items-center justify-between p-4">
                       <div className="flex items-center gap-4">
                         <div className="rounded-full bg-muted p-2">
                           <PlusCircle className="h-5 w-5 text-muted-foreground" />
@@ -151,12 +147,12 @@ export default function FinAccountsPage() {
                       <Button type="ghost" variant="tertiary" size="icon" className="shrink-0">
                         <PlusCircle className="h-5 w-5" />
                       </Button>
-                    </div>
-                  </Link>
-                  {paginatedAccounts.length > 0 ? paginatedAccounts.map((account, index) => {
+                    </Link>
+                  </CardGroupItem>
+                  {paginatedAccounts.length > 0 ? paginatedAccounts.map((account) => {
                     return (
-                      <Link key={account.id} href={accountDetailHref(account.id)} className="block">
-                        <div className={stackedCardClassName(index + 1, stackedTotal, 'flex items-center justify-between p-4')}>
+                      <CardGroupItem key={account.id} className="p-0">
+                        <Link href={accountDetailHref(account.id)} className="flex items-center justify-between p-4">
                           <div className="flex items-center gap-4">
                             <div className="rounded-full bg-muted p-2">
                               {accountTypeIcons[account.type]}
@@ -176,20 +172,21 @@ export default function FinAccountsPage() {
                               <MoreVertical className="h-5 w-5" />
                             </Button>
                           </div>
-                        </div>
-                      </Link>
+                        </Link>
+                      </CardGroupItem>
                     );
                   }) : (
-                    <StackedEmptyStateRow
-                      icon={Inbox}
-                      title="No accounts found"
-                      description="Create your first account from the card above."
-                      className={stackedCardClassName(1, 2, 'bg-card')}
-                    />
+                    <CardGroupItem className="p-0">
+                      <StackedEmptyStateRow
+                        icon={Inbox}
+                        title="No accounts found"
+                        description="Create your first account from the card above."
+                        className="bg-transparent"
+                      />
+                    </CardGroupItem>
                   )}
-                </div>
+                </CardGroup>
               )}
-            </div>
         </div>
         {!areAccountsLoading && totalPages > 1 && (
             <Pagination>

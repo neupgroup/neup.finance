@@ -2,13 +2,10 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Badge } from '@neup/components/ui/badge';
 import { Skeleton } from '@neup/components/ui/skeleton';
-import { cn } from '@neup/core/utils';
 import { useParties } from '@/core/hooks/api';
-import { ArrowDownLeft, ArrowUpRight, Building, ChevronRight, Inbox, MapPin, Phone, PlusCircle, User, Wallet } from 'lucide-react';
-import { stackedCardClassName } from '@/components/ui/stacked-card';
-import { StackedEmptyStateRow } from '@/components/ui/stacked-empty-state';
+import { Building, ChevronRight, Inbox, MapPin, Phone, PlusCircle, User } from 'lucide-react';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 /*
 ::neup.documentation::party-list-page
@@ -27,15 +24,6 @@ export default function PartyPage() {
     ? `/party/add?book=${encodeURIComponent(project)}`
     : '/party/add';
   const recipients = parties ?? [];
-  const stackedTotal = recipients.length > 0 ? recipients.length + 1 : 2;
-
-  const formatCurrency = (amount: number, currency: string) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-    }).format(amount);
-
   return (
 
       <div className="space-y-4">
@@ -47,11 +35,10 @@ export default function PartyPage() {
         </div>
 
         <div className="w-full">
-          <div className="overflow-hidden rounded-lg border">
             {isLoading ? (
-              <div className="divide-y">
-                <Link href={addPartyHref} className="block">
-                  <div className={stackedCardClassName(0, 4, 'flex items-start justify-between p-4')}>
+              <CardGroup aria-label="Parties loading">
+                <CardGroupItem>
+                  <Link href={addPartyHref} className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="mt-1 rounded-full bg-muted p-2">
                         <PlusCircle className="h-5 w-5 text-muted-foreground" />
@@ -64,9 +51,10 @@ export default function PartyPage() {
                     <div className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground">
                       <PlusCircle className="h-5 w-5" />
                     </div>
-                  </div>
-                </Link>
-                <div className="flex items-start justify-between border-b border-border bg-card p-4">
+                  </Link>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-start justify-between">
                   <div className="flex items-start gap-4">
                     <Skeleton className="mt-1 h-9 w-9 rounded-full" />
                     <div className="space-y-2">
@@ -76,8 +64,10 @@ export default function PartyPage() {
                     </div>
                   </div>
                   <Skeleton className="h-9 w-9 rounded-md" />
-                </div>
-                <div className="flex items-start justify-between border-b border-border bg-card p-4">
+                  </div>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-start justify-between">
                   <div className="flex items-start gap-4">
                     <Skeleton className="mt-1 h-9 w-9 rounded-full" />
                     <div className="space-y-2">
@@ -87,8 +77,10 @@ export default function PartyPage() {
                     </div>
                   </div>
                   <Skeleton className="h-9 w-9 rounded-md" />
-                </div>
-                <div className="flex items-start justify-between rounded-b-lg border-b-0 bg-card p-4">
+                  </div>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-start justify-between">
                   <div className="flex items-start gap-4">
                     <Skeleton className="mt-1 h-9 w-9 rounded-full" />
                     <div className="space-y-2">
@@ -98,12 +90,14 @@ export default function PartyPage() {
                     </div>
                   </div>
                   <Skeleton className="h-9 w-9 rounded-md" />
-                </div>
-              </div>
+                  </div>
+                </CardGroupItem>
+              </CardGroup>
             ) : (
               <>
-                <Link href={addPartyHref} className="block">
-                  <div className={stackedCardClassName(0, stackedTotal, 'flex items-start justify-between p-4')}>
+                <CardGroup>
+                  <CardGroupItem>
+                    <Link href={addPartyHref} className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="mt-1 rounded-full bg-muted p-2">
                         <PlusCircle className="h-5 w-5 text-muted-foreground" />
@@ -116,11 +110,12 @@ export default function PartyPage() {
                     <div className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground">
                       <PlusCircle className="h-5 w-5" />
                     </div>
-                  </div>
-                </Link>
+                    </Link>
+                  </CardGroupItem>
 
-                {recipients.length > 0 ? recipients.map((party, index) => (
-                  <div key={party.id} className={stackedCardClassName(index + 1, stackedTotal, 'flex items-start justify-between p-4')}>
+                {recipients.length > 0 ? recipients.map((party) => (
+                  <CardGroupItem key={party.id}>
+                    <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
                       <div className="mt-1 rounded-full bg-muted p-2">
                         {party.type === 'person' ? <User className="h-5 w-5 text-muted-foreground" /> : <Building className="h-5 w-5 text-muted-foreground" />}
@@ -154,18 +149,22 @@ export default function PartyPage() {
                     >
                       <ChevronRight className="h-5 w-5" />
                     </Link>
-                  </div>
+                    </div>
+                  </CardGroupItem>
                 )) : (
-                  <StackedEmptyStateRow
-                    icon={Inbox}
-                    title="No parties found"
-                    description="Create your first party from the card above."
-                    className={stackedCardClassName(1, 2, 'bg-card')}
-                  />
+                  <CardGroupItem>
+                    <div className="flex items-center gap-4">
+                      <div className="rounded-full bg-muted p-2"><Inbox className="h-5 w-5 text-muted-foreground" aria-hidden="true" /></div>
+                      <div className="space-y-1 text-left">
+                        <p className="font-semibold text-foreground">No parties found</p>
+                        <p className="text-sm text-muted-foreground">Create your first party from the card above.</p>
+                      </div>
+                    </div>
+                  </CardGroupItem>
                 )}
+                </CardGroup>
               </>
             )}
-          </div>
         </div>
       </div>
 

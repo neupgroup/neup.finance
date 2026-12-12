@@ -6,8 +6,9 @@ import { useUser } from '@/core/providers/auth';
 import { useProjectBooks, useProjections, useProjectFinAccountTransactions, useTransactionsList } from '@/core/hooks/api';
 import { type Projection, type Transaction } from '@/core/lib/ledger';
 import { addDays, addMonths, differenceInCalendarDays, endOfMonth, format, isLastDayOfMonth, startOfDay, startOfMonth, endOfDay as getEndOfDay, eachDayOfInterval } from 'date-fns';
-import { ChevronLeft, ChevronRight, Loader, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { Card, CardContent } from '@neup/components/ui/card';
+import { Skeleton } from '@neup/components/ui/skeleton';
 
 const rangeOptions = [
     { id: '1-day', label: '1 day', days: 1 },
@@ -198,7 +199,44 @@ export function YearlyProjectionChart() {
 
     const isLoading = isUserLoading || areAccountsLoading || areProjectionsLoading || areTransactionsLoading || areAccountTransactionsLoading;
     if (isLoading) {
-        return <div className="flex h-[350px] items-center justify-center text-muted-foreground"><Loader className="mr-3 h-6 w-6 animate-spin" /><p>Calculating your future...</p></div>;
+        return (
+            <div className="space-y-2" aria-label="Loading cash flow chart" aria-busy="true">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-1" aria-hidden="true">
+                    <Skeleton className="h-9 w-56 rounded-md" />
+                    <Skeleton className="h-9 w-52 rounded-md" />
+                </div>
+                <Card>
+                    <CardContent className="p-4 pt-6 sm:p-6 sm:pt-8">
+                        <div className="relative h-[400px] pl-12 pb-8" aria-hidden="true">
+                            <div className="absolute inset-x-12 top-4 bottom-10 flex flex-col justify-between">
+                                {Array.from({ length: 5 }, (_, index) => (
+                                    <div key={index} className="h-px w-full bg-border/70" />
+                                ))}
+                            </div>
+                            <div className="absolute inset-y-4 left-0 bottom-10 flex w-9 flex-col justify-between items-end">
+                                {Array.from({ length: 5 }, (_, index) => (
+                                    <Skeleton key={index} className="h-3 w-7" />
+                                ))}
+                            </div>
+                            <div className="absolute inset-x-12 bottom-10 top-8 flex items-end justify-around gap-3">
+                                {[34, 57, 43, 76, 52, 88, 63, 42, 70, 54, 82, 61].map((height, index) => (
+                                    <Skeleton key={index} className="w-full max-w-8 rounded-t-md" style={{ height: `${height}%` }} />
+                                ))}
+                            </div>
+                            <div className="absolute inset-x-12 bottom-0 flex justify-between">
+                                {Array.from({ length: 6 }, (_, index) => (
+                                    <Skeleton key={index} className="h-3 w-10" />
+                                ))}
+                            </div>
+                        </div>
+                        <div className="mt-4 flex justify-center gap-4" aria-hidden="true">
+                            <Skeleton className="h-3 w-24" />
+                            <Skeleton className="h-3 w-24" />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        );
     }
 
     if (data.length === 0 || currencies.length === 0) {

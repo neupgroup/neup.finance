@@ -12,21 +12,17 @@ shows any saved line items directly underneath each transaction row.
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowDownLeft, ArrowUpRight, Inbox, MoreVertical, PlusCircle } from 'lucide-react';
-import { Button } from '@neup/components/ui/button';
+import { ArrowDownLeft, ArrowUpRight, Inbox, PlusCircle } from 'lucide-react';
 import { Badge } from '@neup/components/ui/badge';
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { cn } from '@neup/core/utils';
 import { useTransactionsList } from '@/core/hooks/api';
-import { stackedCardClassName } from '@/components/ui/stacked-card';
-import { StackedEmptyStateRow } from '@/components/ui/stacked-empty-state';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 export default function TransactionsPage() {
   const searchParams = useSearchParams();
   const { data: transactions, isLoading } = useTransactionsList();
   const items = transactions ?? [];
-  const stackedTotal = items.length > 0 ? items.length + 1 : 2;
-
   const isCredit = (type: string) => ['sale', 'refund', 'income'].includes(type);
   const formatCurrency = (amount: number, currency: string) =>
     new Intl.NumberFormat('en-US', {
@@ -40,15 +36,16 @@ export default function TransactionsPage() {
     return `${url.pathname}${url.search}${url.hash}`;
   };
 
-  const renderTransactionRow = (transaction: typeof items[number], index: number) => {
+  // Render a transaction summary and its saved line items as one grouped card.
+  const renderTransactionRow = (transaction: typeof items[number]) => {
     const credit = isCredit(transaction.transaction_type);
 
     return (
-      <div key={transaction.id} className={stackedCardClassName(index + 1, stackedTotal, 'p-4')}>
+      <CardGroupItem key={transaction.id}>
         <Link href={withProject(`/transactions/${transaction.id}`)} className="block">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className={cn('rounded-full p-2', credit ? 'bg-chart-2/20' : 'bg-destructive/20')}>
+              <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', credit ? 'bg-chart-2/20' : 'bg-destructive/20')}>
                 {credit ? (
                   <ArrowUpRight className="h-5 w-5 text-chart-2" />
                 ) : (
@@ -57,7 +54,7 @@ export default function TransactionsPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold">{transaction.title}</p>
+                  <p className="font-medium">{transaction.title}</p>
                   <Badge variant="outline">{transaction.status}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -77,9 +74,7 @@ export default function TransactionsPage() {
                   {formatCurrency(transaction.total_amount, transaction.currency)}
                 </p>
               </div>
-              <Button type="ghost" variant="tertiary" size="icon">
-                <MoreVertical className="h-5 w-5" />
-              </Button>
+              <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
             </div>
           </div>
         </Link>
@@ -105,7 +100,7 @@ export default function TransactionsPage() {
             ))}
           </div>
         ) : null}
-      </div>
+      </CardGroupItem>
     );
   };
 
@@ -120,99 +115,104 @@ export default function TransactionsPage() {
         </div>
         <div className="w-full">
           {isLoading ? (
-            <div className="overflow-hidden rounded-lg border">
-              <div className="divide-y">
-                <div className={stackedCardClassName(0, 4, 'flex items-center justify-between p-4')}>
+            <CardGroup aria-label="Loading transactions" aria-busy="true">
+                <CardGroupItem>
+                  <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded-lg" />
                     <div className="space-y-2">
                       <Skeleton className="h-4 w-40" />
                       <Skeleton className="h-3 w-56" />
                     </div>
                   </div>
                   <Skeleton className="h-9 w-9 rounded-md" />
-                </div>
-                <div className="flex items-center justify-between border-b border-border bg-card p-4">
+                  </div>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded-lg" />
                     <div className="space-y-2">
                       <Skeleton className="h-4 w-32" />
                       <Skeleton className="h-3 w-48" />
                     </div>
                   </div>
                   <Skeleton className="h-6 w-24" />
-                </div>
-                <div className="flex items-center justify-between border-b border-border bg-card p-4">
+                  </div>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded-lg" />
                     <div className="space-y-2">
                       <Skeleton className="h-4 w-36" />
                       <Skeleton className="h-3 w-52" />
                     </div>
                   </div>
                   <Skeleton className="h-6 w-28" />
-                </div>
-                <div className="flex items-center justify-between rounded-b-lg border-b-0 bg-card p-4">
+                  </div>
+                </CardGroupItem>
+                <CardGroupItem>
+                  <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded-lg" />
                     <div className="space-y-2">
                       <Skeleton className="h-4 w-28" />
                       <Skeleton className="h-3 w-44" />
                     </div>
                   </div>
                   <Skeleton className="h-6 w-20" />
-                </div>
-              </div>
-            </div>
+                  </div>
+                </CardGroupItem>
+            </CardGroup>
           ) : items.length > 0 ? (
-            <div className="overflow-hidden rounded-lg border">
-              <Link href={withProject('/transactions/new')} className="block">
-                <div className={stackedCardClassName(0, stackedTotal, 'flex items-center justify-between p-4')}>
+            <CardGroup>
+              <CardGroupItem>
+                <Link href={withProject('/transactions/new')} className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="rounded-full bg-muted p-2">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                       <PlusCircle className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <div>
-                      <p className="font-semibold">Add Transaction</p>
+                    <div className="min-w-0">
+                      <p className="font-medium">Add Transaction</p>
                       <p className="text-sm text-muted-foreground">
                         Record incoming or outgoing money.
                       </p>
                     </div>
                   </div>
-                  <Button type="ghost" variant="tertiary" size="icon">
-                    <PlusCircle className="h-5 w-5" />
-                  </Button>
-                </div>
+                  <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
               </Link>
-              {items.map((transaction, index) => renderTransactionRow(transaction, index))}
-            </div>
+              </CardGroupItem>
+              {items.map((transaction) => renderTransactionRow(transaction))}
+            </CardGroup>
           ) : (
-            <div className="overflow-hidden rounded-lg border">
-              <Link href={withProject('/transactions/new')} className="block">
-                <div className={stackedCardClassName(0, 2, 'flex items-center justify-between p-4')}>
+            <CardGroup>
+              <CardGroupItem>
+                <Link href={withProject('/transactions/new')} className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="rounded-full bg-muted p-2">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                       <PlusCircle className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <div>
-                      <p className="font-semibold">Add Transaction</p>
+                    <div className="min-w-0">
+                      <p className="font-medium">Add Transaction</p>
                       <p className="text-sm text-muted-foreground">
                         Record incoming or outgoing money.
                       </p>
                     </div>
                   </div>
-                  <Button type="ghost" variant="tertiary" size="icon">
-                    <PlusCircle className="h-5 w-5" />
-                  </Button>
-                </div>
+                  <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
               </Link>
-              <StackedEmptyStateRow
-                icon={Inbox}
-                title="No transactions found"
-                description="Create your first transaction from the card above."
-                className={stackedCardClassName(1, 2, 'bg-card')}
-              />
-              </div>
+              </CardGroupItem>
+              <CardGroupItem>
+                <div className="flex items-center gap-4">
+                  <div className="rounded-full bg-muted p-2"><Inbox className="h-5 w-5 text-muted-foreground" aria-hidden="true" /></div>
+                  <div className="space-y-1 text-left">
+                    <p className="font-semibold text-foreground">No transactions found</p>
+                    <p className="text-sm text-muted-foreground">Create your first transaction from the card above.</p>
+                  </div>
+                </div>
+              </CardGroupItem>
+            </CardGroup>
           )}
           </div>
         </div>

@@ -24,6 +24,7 @@ import { useUser } from '@/core/providers/auth';
 import { createProjection, useParties } from '@/core/hooks/api';
 import { Loader } from 'lucide-react';
 import { Switch } from '@neup/components/ui/switch';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 
 export default function AddProjectionPage() {
@@ -109,7 +110,8 @@ export default function AddProjectionPage() {
                 Enter the details of your future income or expense.
             </p>
         </div>
-        <div>
+        <CardGroup>
+          <CardGroupItem>
             <form onSubmit={handleAddProjection} className="grid gap-6">
                 <div className="grid gap-2">
                     <Label htmlFor="title">Title</Label>
@@ -206,7 +208,8 @@ export default function AddProjectionPage() {
                     <LinkButton href={projectionsHref} type="outlined" variant="primary">Cancel</LinkButton>
                 </div>
             </form>
-        </div>
+          </CardGroupItem>
+        </CardGroup>
     </div>
 
   );

@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Match NeupEstate's primary-derived warm light and deep olive dark surfaces. */
+:root,
+.light,
+[data-theme="light"] {
+  --background: 60 11% 95.5%;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: 60 66% 15%;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -9,6 +21,34 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Apply the card guide's clean surface and outer radius to shared app cards. */
+.management-content {
+  background-color: hsl(var(--background));
+}
+
+.manage-sidebar-scrollbar {
+  background-color: hsl(var(--background));
+}
+
+.management-content [class~="bg-card"][class~="shadow-sm"] {
+  border-width: 0;
+  border-radius: 24px;
+  box-shadow: var(--app-card-shadow, none);
+}
+
+/* Keep the appearance setting in control of card elevation after reloads. */
+.shadow-level-light {
+  --app-card-shadow: 0 1px 3px hsl(var(--foreground) / 0.06);
+}
+
+.shadow-level-medium {
+  --app-card-shadow: 0 4px 10px hsl(var(--foreground) / 0.1);
+}
+
+.shadow-level-heavy {
+  --app-card-shadow: 0 10px 24px hsl(var(--foreground) / 0.16);
 }
 
 @media print {

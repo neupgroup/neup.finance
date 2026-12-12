@@ -16,8 +16,7 @@ import { useProjections } from '@/core/hooks/api';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@neup/components/ui/alert-dialog';
 import { useToast } from '@neup/core/hooks/useToast';
 import { YearlyProjectionChart } from '@/components/charts/yearly-projection-chart';
-import { stackedCardClassName } from '@/components/ui/stacked-card';
-import { StackedEmptyStateRow } from '@/components/ui/stacked-empty-state';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 import { addMonths, endOfMonth, startOfMonth } from 'date-fns';
 
 
@@ -98,8 +97,6 @@ export default function ProjectionsPage() {
     };
 
   const isLoading = isUserLoading || areProjectionsLoading;
-  const stackedTotal = paginatedProjections.length > 0 ? paginatedProjections.length + 1 : 2;
-
   return (
 
         <div className="space-y-4">
@@ -109,73 +106,78 @@ export default function ProjectionsPage() {
             </div>
             <div>
                         {isLoading ? (
-                        <div>
-                          <div className="divide-y">
-                            <div className={stackedCardClassName(0, 4, 'flex items-center justify-between p-4')}>
+                        <CardGroup aria-label="Loading projections" aria-busy="true">
+                            <CardGroupItem>
+                              <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
-                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <Skeleton className="h-10 w-10 rounded-lg" />
                                 <div className="space-y-2">
                                   <Skeleton className="h-4 w-40" />
                                   <Skeleton className="h-3 w-52" />
                                 </div>
                               </div>
                               <Skeleton className="h-9 w-9 rounded-md" />
-                            </div>
-                            <div className="flex items-center justify-between border-b border-border bg-card p-4">
+                              </div>
+                            </CardGroupItem>
+                            <CardGroupItem>
+                              <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
-                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <Skeleton className="h-10 w-10 rounded-lg" />
                                 <div className="space-y-2">
                                   <Skeleton className="h-4 w-36" />
                                   <Skeleton className="h-3 w-48" />
                                 </div>
                               </div>
                               <Skeleton className="h-6 w-24" />
-                            </div>
-                            <div className="flex items-center justify-between border-b border-border bg-card p-4">
+                              </div>
+                            </CardGroupItem>
+                            <CardGroupItem>
+                              <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
-                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <Skeleton className="h-10 w-10 rounded-lg" />
                                 <div className="space-y-2">
                                   <Skeleton className="h-4 w-32" />
                                   <Skeleton className="h-3 w-44" />
                                 </div>
                               </div>
                               <Skeleton className="h-6 w-28" />
-                            </div>
-                            <div className="flex items-center justify-between rounded-b-lg border-b-0 bg-card p-4">
+                              </div>
+                            </CardGroupItem>
+                            <CardGroupItem>
+                              <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
-                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <Skeleton className="h-10 w-10 rounded-lg" />
                                 <div className="space-y-2">
                                   <Skeleton className="h-4 w-28" />
                                   <Skeleton className="h-3 w-40" />
                                 </div>
                               </div>
                               <Skeleton className="h-6 w-20" />
-                            </div>
-                          </div>
-                        </div>
+                              </div>
+                            </CardGroupItem>
+                        </CardGroup>
                     ) : (
-                        <div className="overflow-hidden rounded-lg border">
-                          <Link href={addProjectionHref} className="block">
-                            <div className={stackedCardClassName(0, stackedTotal, 'flex items-center justify-between p-4')}>
+                        <CardGroup>
+                          <CardGroupItem>
+                            <Link href={addProjectionHref} className="flex items-center justify-between">
                               <div className="flex items-center gap-4">
-                                <div className="rounded-full bg-muted p-2">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                                   <PlusCircle className="h-5 w-5 text-muted-foreground" />
                                 </div>
-                                <div>
-                                  <p className="font-semibold">Add Projection</p>
+                                <div className="min-w-0">
+                                  <p className="font-medium">Add Projection</p>
                                   <p className="text-sm text-muted-foreground">Create a future income or expense projection.</p>
                                 </div>
                               </div>
-                              <Button type="ghost" variant="tertiary" size="icon">
-                                <PlusCircle className="h-4 w-4" />
-                              </Button>
-                            </div>
+                              <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
                           </Link>
+                          </CardGroupItem>
 
-                          {paginatedProjections.length > 0 ? paginatedProjections.map((item, index) => (
-                              <div key={item.id} className={stackedCardClassName(index + 1, stackedTotal, cn("flex items-center justify-between p-3", item.status === 'Canceled' && 'opacity-50 bg-muted/50'))}>
+                          {paginatedProjections.length > 0 ? paginatedProjections.map((item) => (
+                              <CardGroupItem key={item.id} className={cn(item.status === 'Canceled' && 'opacity-50')}>
+                                <div className="flex items-center justify-between gap-4">
                                   <div className="flex items-center gap-4">
-                                      <div className="p-2 rounded-full bg-muted">
+                                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
                                           {typeIcons[item.type]}
                                       </div>
                                       <div>
@@ -225,16 +227,20 @@ export default function ProjectionsPage() {
                                       </AlertDialog>
                                       )}
                                   </div>
-                              </div>
+                                </div>
+                              </CardGroupItem>
                           )) : (
-                          <StackedEmptyStateRow
-                              icon={Inbox}
-                              title="No projections found"
-                              description="Create your first projection from the card above."
-                              className={stackedCardClassName(1, 2, 'bg-card')}
-                          />
+                            <CardGroupItem>
+                              <div className="flex items-center gap-4">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Inbox className="h-5 w-5 text-muted-foreground" aria-hidden="true" /></div>
+                                <div className="space-y-1 text-left">
+                                  <p className="font-semibold text-foreground">No projections found</p>
+                                  <p className="text-sm text-muted-foreground">Create your first projection from the card above.</p>
+                                </div>
+                              </div>
+                            </CardGroupItem>
                           )}
-                        </div>
+                        </CardGroup>
                     )}
                         {totalPages > 1 && (
                         <Pagination className="mt-6">

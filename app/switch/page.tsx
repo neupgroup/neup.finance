@@ -4,12 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Check, FolderKanban, Inbox, PlusCircle } from 'lucide-react';
 import { Skeleton } from '@neup/components/ui/skeleton';
-import { Button } from '@neup/components/ui/button';
-import { LinkButton } from '@neup/components/ui/link-button';
+import Link from 'next/link';
 import { getAccessibleProjects } from '@/core/hooks/api';
 import { withAppBasePathInUrl, withoutAppBasePath } from '@/core/helpers/app-path';
-import { stackedCardClassName } from '@/components/ui/stacked-card';
-import { StackedEmptyStateRow } from '@/components/ui/stacked-empty-state';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 type Project = { id: string; name: string; roles: string[] };
 
@@ -74,67 +72,56 @@ export default function SwitchPage() {
         </div>
       </div>
 
-      <div className="w-full overflow-hidden rounded-lg border">
-        {error ? <p role="alert" className="p-4 text-sm text-destructive">{error}</p> : null}
+      <div className="w-full space-y-3">
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         {isLoading ? (
-          <div className="divide-y">
+          <CardGroup aria-label="Loading books" aria-busy="true">
             {[0, 1, 2, 3].map((item) => (
-              <div key={item} className={stackedCardClassName(item, 4, 'flex items-center justify-between p-4')}>
+              <CardGroupItem key={item}>
                 <div className="flex items-center gap-4">
-                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <Skeleton className="h-10 w-10 rounded-lg" />
                   <div className="space-y-2"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-24" /></div>
+                  <Skeleton className="ml-auto h-5 w-5" />
                 </div>
-                <Skeleton className="h-5 w-5" />
-              </div>
+              </CardGroupItem>
             ))}
-          </div>
+          </CardGroup>
         ) : (
-          <div className="divide-y">
-            <LinkButton
-              href={`/switch/new${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
-              type="ghost"
-              variant="tertiary"
-              alignment="left"
-              className={stackedCardClassName(0, projects.length + 1, 'flex h-auto w-full items-center justify-between p-4 text-left')}
-            >
-              <span className="flex items-center gap-4">
-                <span className="rounded-full bg-muted p-2"><PlusCircle className="h-5 w-5 text-muted-foreground" /></span>
-                <span><span className="block font-semibold">Create Book</span><span className="text-sm text-muted-foreground">Add a new book to organize your finance data.</span></span>
-              </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-            </LinkButton>
+          <CardGroup>
+            <CardGroupItem>
+              <Link href={`/switch/new${searchParams.toString() ? `?${searchParams.toString()}` : ''}`} className="flex items-center justify-between gap-4">
+                <span className="flex min-w-0 items-center gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted"><PlusCircle className="h-5 w-5 text-muted-foreground" /></span>
+                  <span className="min-w-0"><span className="block font-medium">Create Book</span><span className="block text-sm text-muted-foreground">Add a new book to organize your finance data.</span></span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </CardGroupItem>
 
-            {projects.length > 0 ? projects.map((project, index) => {
+            {projects.length > 0 ? projects.map((project) => {
               const isSelected = project.id === selectedProjectId;
               return (
-                <Button
-                  key={project.id}
-                  htmlType="button"
-                  type="ghost"
-                  variant="tertiary"
-                  alignment="left"
-                  aria-current={isSelected ? 'true' : undefined}
-                  className={stackedCardClassName(index + 1, projects.length + 1, `flex h-auto w-full items-center justify-between p-4 text-left ${isSelected ? 'bg-primary/20 hover:bg-primary/30' : ''}`)}
-                  onClick={() => chooseProject(project.id)}
-                >
-                  <span className="flex items-center gap-4">
-                    <span className={`rounded-full p-2 ${isSelected ? 'bg-primary/15' : 'bg-muted'}`}><FolderKanban className={`h-5 w-5 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} /></span>
-                    <span><span className="block font-semibold">{project.name}</span><span className="text-sm text-muted-foreground">{project.roles.join(', ')}</span></span>
-                  </span>
-                  {isSelected
-                    ? <span className="flex items-center gap-1 text-sm font-medium text-primary"><Check className="h-5 w-5" />Selected</span>
-                    : <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />}
-                </Button>
+                <CardGroupItem key={project.id} className={isSelected ? 'bg-primary/10 hover:bg-primary/15' : undefined}>
+                  <button type="button" aria-current={isSelected ? 'true' : undefined} className="flex w-full items-center justify-between gap-4 text-left" onClick={() => chooseProject(project.id)}>
+                    <span className="flex min-w-0 items-center gap-4">
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isSelected ? 'bg-primary/15' : 'bg-muted'}`}><FolderKanban className={`h-5 w-5 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} /></span>
+                      <span className="min-w-0"><span className="block font-medium">{project.name}</span><span className="block text-sm text-muted-foreground">{project.roles.join(', ')}</span></span>
+                    </span>
+                    {isSelected
+                      ? <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary"><Check className="h-5 w-5" />Selected</span>
+                      : <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />}
+                  </button>
+                </CardGroupItem>
               );
             }) : (
-              <StackedEmptyStateRow
-                icon={Inbox}
-                title="No projects found"
-                description="Create your first project from the card above."
-                className={stackedCardClassName(1, 2, 'bg-card')}
-              />
+              <CardGroupItem>
+                <div className="flex items-center gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Inbox className="h-5 w-5 text-muted-foreground" aria-hidden="true" /></span>
+                  <span className="space-y-1 text-left"><span className="block font-semibold">No projects found</span><span className="block text-sm text-muted-foreground">Create your first project from the card above.</span></span>
+                </div>
+              </CardGroupItem>
             )}
-          </div>
+          </CardGroup>
         )}
       </div>
     </div>

@@ -7,8 +7,10 @@ import { Button } from '@neup/components/ui/button';
 import { Input } from '@neup/components/ui/input';
 import { Label } from '@neup/components/ui/label';
 import { LinkButton } from '@neup/components/ui/link-button';
+import { Skeleton } from '@neup/components/ui/skeleton';
 import { useToast } from '@neup/core/hooks/useToast';
 import { saveProjectTaxes, useProjectTaxes, type ProjectTax } from '@/core/hooks/api';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 // Create a uniquely identified blank tax rate row.
 function createTaxRow(): ProjectTax {
@@ -61,25 +63,47 @@ export default function BookTaxesPage() {
         <LinkButton href={accountsHref} type="outlined" variant="primary">Back to accounts</LinkButton>
       </header>
 
-      {!canEdit ? <section className="rounded-lg border p-5 text-sm text-muted-foreground">Select a project to manage its tax rates.</section> : (
-        <section className="space-y-4 rounded-lg border p-5">
+      {!canEdit ? (
+        <CardGroup>
+          <CardGroupItem className="text-sm text-muted-foreground">Select a project to manage its tax rates.</CardGroupItem>
+        </CardGroup>
+      ) : (
+        <CardGroup>
+          <CardGroupItem>
+        <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="font-semibold">Project tax rates</h2><p className="text-sm text-muted-foreground">Rates are percentages and can range from 0% to 100%.</p></div>
             <Button htmlType="button" type="outlined" variant="primary" onClick={() => setDraft((current) => [...(current ?? savedTaxes ?? []), createTaxRow()])}><Plus className="mr-2 h-4 w-4" />Add tax</Button>
           </div>
 
-          {isLoading ? <p className="py-5 text-sm text-muted-foreground">Loading tax rates…</p> : taxes.length ? (
-            <div className="space-y-3">
-              {taxes.map((tax) => <div key={tax.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_180px_40px] sm:items-end">
+          {isLoading ? (
+            <CardGroup aria-label="Loading tax rates" aria-busy="true">
+              {[0, 1].map((row) => (
+                <CardGroupItem key={row} className="grid gap-3 sm:grid-cols-[1fr_180px_40px] sm:items-end">
+                  <div className="space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-10 w-full" /></div>
+                  <div className="space-y-2"><Skeleton className="h-4 w-16" /><Skeleton className="h-10 w-full" /></div>
+                  <Skeleton className="h-10 w-10 justify-self-end" />
+                </CardGroupItem>
+              ))}
+            </CardGroup>
+          ) : taxes.length ? (
+            <CardGroup>
+              {taxes.map((tax) => <CardGroupItem key={tax.id} className="grid gap-3 sm:grid-cols-[1fr_180px_40px] sm:items-end">
                 <div className="space-y-2"><Label htmlFor={`tax-name-${tax.id}`}>Tax name</Label><Input id={`tax-name-${tax.id}`} value={tax.name} onChange={(event) => updateTax(tax.id, 'name', event.target.value)} placeholder="e.g. VAT" /></div>
                 <div className="space-y-2"><Label htmlFor={`tax-rate-${tax.id}`}>Rate (%)</Label><Input id={`tax-rate-${tax.id}`} type="number" min="0" max="100" step="0.01" value={tax.rate} onChange={(event) => updateTax(tax.id, 'rate', event.target.value)} /></div>
                 <Button htmlType="button" type="ghost" variant="tertiary" size="icon" aria-label={`Remove ${tax.name || 'tax'}`} onClick={() => setDraft((current) => (current ?? savedTaxes ?? []).filter((item) => item.id !== tax.id))}><Trash2 className="h-4 w-4" /></Button>
-              </div>)}
-            </div>
-          ) : <div className="rounded-md bg-muted/40 p-6 text-center text-sm text-muted-foreground">No taxes defined yet. Add the rates this project uses.</div>}
+              </CardGroupItem>)}
+            </CardGroup>
+          ) : (
+            <CardGroup>
+              <CardGroupItem className="text-center text-sm text-muted-foreground">No taxes defined yet. Add the rates this project uses.</CardGroupItem>
+            </CardGroup>
+          )}
 
-          <div className="flex justify-end border-t pt-4"><Button htmlType="button" disabled={isSaving || isLoading || hasInvalidRows} onClick={saveTaxes}>{isSaving ? 'Saving…' : <><Save className="mr-2 h-4 w-4" />Save tax rates</>}</Button></div>
+          <div className="flex justify-end"><Button htmlType="button" disabled={isSaving || isLoading || hasInvalidRows} onClick={saveTaxes}>{isSaving ? 'Saving…' : <><Save className="mr-2 h-4 w-4" />Save tax rates</>}</Button></div>
         </section>
+          </CardGroupItem>
+        </CardGroup>
       )}
     </main>
   );

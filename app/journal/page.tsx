@@ -5,12 +5,13 @@ import { TransactionLineCategory, type Transaction, type TransactionLine } from 
 import { Loader } from 'lucide-react';
 import { useToast } from '@neup/core/hooks/useToast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@neup/components/ui/table';
-import { Separator } from '@neup/components/ui/separator';
+import { Skeleton } from '@neup/components/ui/skeleton';
 import { Pagination, PaginationContent, PaginationItem, PaginationPrevious, PaginationNext, PaginationLink } from '@/components/ui/pagination';
 import { cn } from '@neup/core/utils';
 import { useUser } from '@/core/providers/auth';
 import { useTransactionsList } from '@/core/hooks/api';
 import { getApiPath } from '@/core/helpers/app-path';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 type JournalEntry = {
     transaction: Transaction;
@@ -125,21 +126,37 @@ export default function JournalPage() {
         </div>
 
         {isLoading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader className="mr-3 h-6 w-6 animate-spin" />
-            <p>Generating your journal...</p>
+            <div className="space-y-2" aria-label="Loading journal" aria-busy="true">
+              <div className="flex items-center justify-center py-3 text-muted-foreground">
+                <Loader className="mr-3 h-5 w-5 animate-spin" />
+                <p>Generating your journal...</p>
+              </div>
+              <CardGroup>
+                {Array.from({ length: 3 }, (_, index) => (
+                  <CardGroupItem key={index}>
+                    <div className="mb-4 flex items-center justify-between gap-4">
+                      <Skeleton className="h-5 w-48" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                    <Skeleton className="mb-4 h-4 w-3/4" />
+                    <Skeleton className="h-28 w-full" />
+                  </CardGroupItem>
+                ))}
+              </CardGroup>
             </div>
         ) : (
-            <div className="space-y-5">
-                {paginatedJournal.map((entry, index) => (
-                    <div key={entry.transaction.id}>
+            <div className="space-y-4">
+                {paginatedJournal.length ? (
+                  <CardGroup>
+                    {paginatedJournal.map((entry) => (
+                    <CardGroupItem key={entry.transaction.id}>
                         <div className="flex justify-between items-baseline mb-2">
                             <h3 className="text-xl font-semibold">{entry.transaction.title}</h3>
                             <p className="text-sm text-muted-foreground">{new Date(entry.transaction.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                         </div>
                         <p className="text-sm text-muted-foreground mb-4">{entry.transaction.description}</p>
 
-                        <div className="border rounded-lg overflow-hidden">
+                        <div className="overflow-x-auto rounded-md bg-background/60">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -173,9 +190,17 @@ export default function JournalPage() {
                                 </TableBody>
                             </Table>
                         </div>
-                        {index < paginatedJournal.length - 1 && <Separator className="mt-5"/>}
-                    </div>
-                ))}
+                    </CardGroupItem>
+                    ))}
+                  </CardGroup>
+                ) : (
+                  <CardGroup>
+                    <CardGroupItem className="text-center">
+                      <p className="font-semibold">No journal entries found</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Transactions with journal lines will appear here.</p>
+                    </CardGroupItem>
+                  </CardGroup>
+                )}
                  {totalPages > 1 && (
                     <Pagination className="mt-5">
                         <PaginationContent>

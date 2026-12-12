@@ -13,6 +13,7 @@ import { Combobox } from '@/components/ui/combobox';
 import { useToast } from '@neup/core/hooks/useToast';
 import { createTransaction, useProjectChartOfAccounts } from '@/core/hooks/api';
 import { currencyOptions } from '@/core/lib/ledger';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 type JournalVoucherLine = {
   id: string;
@@ -126,15 +127,19 @@ export default function NewJournalVoucherPage() {
           <p className="text-muted-foreground">Record a balanced adjustment across your accounts.</p>
         </header>
 
-        <section className="grid gap-4 rounded-lg border p-5 md:grid-cols-2">
-          <div className="space-y-2"><Label htmlFor="journal-title">Voucher title <span className="text-destructive">*</span></Label><Input id="journal-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Monthly depreciation" required /></div>
-          <div className="space-y-2"><Label htmlFor="journal-date">Date <span className="text-destructive">*</span></Label><Input id="journal-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></div>
-          <div className="space-y-2"><Label htmlFor="journal-reference">Reference number</Label><Input id="journal-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Optional reference" /></div>
-          <div className="space-y-2"><Label htmlFor="journal-currency">Currency</Label><select id="journal-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={currency} onChange={(event) => setCurrency(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
-          <div className="space-y-2 md:col-span-2"><Label htmlFor="journal-memo">Memo</Label><Textarea id="journal-memo" rows={2} value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="Add a note for this voucher" /></div>
-        </section>
+        <CardGroup>
+          <CardGroupItem className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2"><Label htmlFor="journal-title">Voucher title <span className="text-destructive">*</span></Label><Input id="journal-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Monthly depreciation" required /></div>
+            <div className="space-y-2"><Label htmlFor="journal-date">Date <span className="text-destructive">*</span></Label><Input id="journal-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></div>
+            <div className="space-y-2"><Label htmlFor="journal-reference">Reference number</Label><Input id="journal-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Optional reference" /></div>
+            <div className="space-y-2"><Label htmlFor="journal-currency">Currency</Label><select id="journal-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={currency} onChange={(event) => setCurrency(event.target.value)}>{currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
+            <div className="space-y-2 md:col-span-2"><Label htmlFor="journal-memo">Memo</Label><Textarea id="journal-memo" rows={2} value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="Add a note for this voucher" /></div>
+          </CardGroupItem>
+        </CardGroup>
 
-        <section className="space-y-3">
+        <CardGroup>
+          <CardGroupItem>
+          <section className="space-y-3">
           <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Journal lines</h2><p className="text-sm text-muted-foreground">Each line can have a debit or a credit amount.</p></div><Button htmlType="button" type="outlined" variant="primary" onClick={() => setLines((current) => [...current, createJournalVoucherLine()])}><Plus className="mr-2 h-4 w-4" />Add line</Button></div>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[760px] text-sm">
@@ -157,7 +162,9 @@ export default function NewJournalVoucherPage() {
             <span>Total credits</span><span className="text-right font-medium tabular-nums">{currency} {totalCredit.toFixed(2)}</span>
             <span className="border-t pt-2 font-semibold">Difference</span><span className={`border-t pt-2 text-right font-semibold tabular-nums ${isBalanced ? 'text-emerald-600' : 'text-destructive'}`}>{currency} {Math.abs(difference).toFixed(2)}</span>
           </div>
-        </section>
+          </section>
+          </CardGroupItem>
+        </CardGroup>
 
         <footer className="flex items-center justify-between border-t pt-4">
           <LinkButton href={backHref} type="outlined" variant="primary" preIcon={<ArrowLeft className="mr-2 h-4 w-4" />}>Cancel</LinkButton>

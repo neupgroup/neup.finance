@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { Input } from '@neup/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@neup/components/ui/card';
 import { Badge } from '@neup/components/ui/badge';
@@ -142,14 +142,21 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex items-center gap-3 rounded-xl border bg-card px-4 transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15">
+            <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <Input
+              type="search"
+              aria-label="Search settings"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search for settings or support..."
-              className="h-11 rounded-md pl-10"
+              className="h-14 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
             />
+            {query ? (
+              <Button htmlType="button" type="ghost" variant="tertiary" size="icon" aria-label="Clear settings search" className="shrink-0" onClick={() => setQuery('')}>
+                <X className="h-4 w-4" />
+              </Button>
+            ) : null}
           </div>
         </section>
 

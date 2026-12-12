@@ -5,6 +5,7 @@ import { AlertCircle, Users } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@neup/components/ui/avatar';
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { getApiPath } from '@/core/helpers/app-path';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 type PlatformAccount = {
   id: string;
@@ -51,36 +52,39 @@ export default function ManageAccountsPage() {
         )}
       </div>
 
-      <section className="overflow-hidden rounded-lg border bg-card">
-        {isLoading ? (
-          <div className="divide-y">
+      {isLoading ? (
+          <CardGroup aria-label="Loading accounts" aria-busy="true">
             {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="flex items-center gap-3 p-4">
+              <CardGroupItem key={item} className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-full" />
                 <div className="space-y-2">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-3 w-56" />
                 </div>
-              </div>
+              </CardGroupItem>
             ))}
-          </div>
+          </CardGroup>
         ) : error ? (
-          <div className="flex items-center gap-3 p-6 text-sm text-destructive" role="alert">
-            <AlertCircle className="h-5 w-5" />
-            {error}
-          </div>
+          <CardGroup>
+            <CardGroupItem className="flex items-center gap-3 text-sm text-destructive" role="alert">
+              <AlertCircle className="h-5 w-5" />
+              {error}
+            </CardGroupItem>
+          </CardGroup>
         ) : accounts.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 p-12 text-center">
-            <Users className="h-8 w-8 text-muted-foreground" />
-            <p className="font-medium">No accounts found</p>
-            <p className="text-sm text-muted-foreground">Platform accounts will appear here.</p>
-          </div>
+          <CardGroup>
+            <CardGroupItem className="flex flex-col items-center gap-2 py-12 text-center">
+              <Users className="h-8 w-8 text-muted-foreground" />
+              <p className="font-medium">No accounts found</p>
+              <p className="text-sm text-muted-foreground">Platform accounts will appear here.</p>
+            </CardGroupItem>
+          </CardGroup>
         ) : (
-          <ul className="divide-y">
+          <CardGroup role="list" aria-label="Platform accounts">
             {accounts.map((account) => {
               const name = account.displayName.trim() || 'Unnamed account';
               return (
-                <li key={account.id} className="flex items-center gap-3 p-4">
+                <CardGroupItem key={account.id} role="listitem" className="flex items-center gap-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={account.displayImage || undefined} alt="" />
                     <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
@@ -94,12 +98,11 @@ export default function ManageAccountsPage() {
                   <span className="hidden text-xs text-muted-foreground sm:block">
                     {account.connection_id ? 'Connected' : 'Not connected'}
                   </span>
-                </li>
+                </CardGroupItem>
               );
             })}
-          </ul>
+          </CardGroup>
         )}
-      </section>
     </div>
   );
 }

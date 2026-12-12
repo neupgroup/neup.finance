@@ -2,9 +2,10 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import HeaderSidebarLayout, { type SidebarLinkGroup } from '@neup/components/layout/headerSidebar.v1';
+import type { SidebarLinkGroup } from '@neup/components/layout/headerSidebar.v1';
+import { HeaderAddSidebarFullScreenV1 } from '@neup/components/layout/header.addSidebar.fullScreen.v1';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/core/providers/auth';
 import {
@@ -142,15 +143,14 @@ function AppShell({ children, account }: {
     };
   }, [embeddedApp, isEmbedded, projectId]);
 
-  const sidebarLinks = sidebarGroups.map(group => ({
-    ...group,
-    links: group.links.map(link => {
-      return {
-        ...link,
-        href: withCurrentQuery(link.href),
-      };
-    }),
-  }));
+  const navigation = (
+    <SidebarNavigationForApp
+      groups={sidebarGroups.map(group => ({
+        ...group,
+        links: group.links.map(link => ({ ...link, href: withCurrentQuery(link.href) })),
+      }))}
+    />
+  );
 
   return (
     isEmbedded ? (
@@ -158,24 +158,54 @@ function AppShell({ children, account }: {
         <div className="min-w-0 w-full">{children}</div>
       </main>
     ) : (
-      <HeaderSidebarLayout
-        sidebarlinks={sidebarLinks}
-        pofileBarInfo={{
-          href: withCurrentQuery('/profile'),
-          displayName: account?.displayName ?? null,
-          displayImage: account?.displayImage ?? null,
-          neupid: account?.neupid ?? null,
-        }}
-        headerLinks={[
-          <QueryAwareLink key="brand" href="/home" className="flex items-center gap-2 font-semibold text-foreground">
+      <HeaderAddSidebarFullScreenV1
+        brand={
+          <QueryAwareLink href="/home" className="flex items-center gap-2 font-semibold text-foreground">
             <Logo className="h-8 w-8" />
             <span>Neup.Ledger</span>
-          </QueryAwareLink>,
-        ]}
+          </QueryAwareLink>
+        }
+        profileHref={withCurrentQuery('/profile')}
+        profile={{
+          displayName: account?.displayName ?? null,
+          displayImage: account?.displayImage ?? null,
+          neupId: account?.neupid ?? null,
+        }}
+        navigation={navigation}
       >
         {children}
-      </HeaderSidebarLayout>
+      </HeaderAddSidebarFullScreenV1>
     )
+  );
+}
+
+// Render app navigation in the shared full-screen sidebar and mobile menu.
+function SidebarNavigationForApp({ groups }: { groups: SidebarLinkGroup[] }) {
+  const currentPath = usePathname();
+  const paths = groups.flatMap(group => group.links.map(link => link.href.split('?')[0]));
+  const activePath = paths
+    .filter(path => currentPath === path || currentPath.startsWith(`${path}/`))
+    .sort((left, right) => right.length - left.length)[0];
+
+  return (
+    <nav aria-label="Workspace navigation" className="flex flex-col gap-4 py-4">
+      {groups.map((group, index) => (
+          <div key={index} className="space-y-2">
+            {group.label && <div className="px-3 pt-3 text-xs font-semibold uppercase text-muted-foreground">{group.label}</div>}
+            {group.links.map(({ href, label, icon: Icon }) => {
+              const path = href.split('?')[0];
+              const active = activePath === path;
+              return (
+                <Link key={`${href}-${String(label)}`} href={href} aria-current={active ? 'page' : undefined}
+                  className={`group flex min-h-10 items-center gap-2 rounded-[20px] px-3 py-2 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/70 hover:text-foreground active:scale-[0.98] active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${active ? 'bg-primary/10 font-semibold text-primary hover:bg-primary/15 active:bg-primary/20' : 'text-muted-foreground'}`}>
+                  {Icon && <Icon className="h-4 w-4" />}
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+      ))}
+    </nav>
   );
 }
 
